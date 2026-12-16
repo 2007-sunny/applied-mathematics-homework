@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<!-- 作者：Claude Opus 5.5（依使用者原始 q1_gauss_ampere.html 改成作業格式），20261216 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gauss 與 Ampère：一條封閉曲線</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#070f26);--panel:light-dark(#ffffff,#0e1b3a);--ink:light-dark(#0b1f4b,#e8edf8);--mute:light-dark(#52607e,#9eabc8);--line:light-dark(#d5dbe8,#24345c);--band:light-dark(#0b1f4b,#0d2257);--acc:light-dark(#e0115f,#ff4f8f);--sec:light-dark(#0b8a8c,#3dcbcc);--pos:light-dark(#cf3328,#ff6d61);--neg:light-dark(#1d5ccc,#6aa5ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text","Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+input[type=number]{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:84px;min-height:40px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+small,.mute{color:var(--mute)}
+.katex{font-size:1.05em;position:relative}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0;margin:.4em 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--band);color:#fff;padding:22px 0 22px}
+header .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(26px,4.2vw,44px);font-weight:800}
+header p{margin:10px 0 0;color:#c9d4ee;max-width:72ch}
+header .tag{display:inline-block;margin-bottom:10px;font-size:14px;color:#ffd1e2}
+header .btns{display:flex;gap:8px;flex-wrap:wrap}
+header .btns button{background:transparent;color:#fff;border-color:#8fa0c8}
+
+.ex{padding:22px 0 6px}
+.ex h2{font-size:clamp(22px,2.8vw,28px);margin:26px 0 8px}
+.ex h2:first-child{margin-top:0}
+.ex p,.ex li{max-width:74ch}
+.eq{background:var(--bg);border-left:4px solid var(--acc);padding:4px 14px;margin:10px 0;border-radius:0 8px 8px 0;overflow-x:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 36px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.qa li{margin-bottom:10px}
+
+.lab{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px 0 40px}
+@media(min-width:920px){.lab{grid-template-columns:minmax(0,1fr) 340px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
+#field,#plot{display:block;width:100%;touch-action:none;border-radius:8px}
+#field{cursor:crosshair}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.row .lbl{font-size:14px;color:var(--mute);margin-right:2px}
+.row input[type=range]{flex:1}
+.seg{display:inline-flex;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.big{font:800 40px/1 "Red Hat Display",sans-serif;color:var(--acc)}
+.big2{font:700 24px/1 "Red Hat Display",sans-serif;color:var(--sec)}
+.read{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;margin-top:6px}
+.read div{font-size:14px}
+#warn{color:var(--pos);font-weight:700;font-size:14px;min-height:1.4em}
+.mx{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+.mx th,.mx td{border:1px solid var(--line);padding:7px 6px;text-align:center;vertical-align:middle}
+.mx td{opacity:.38}.mx td.p{opacity:1;box-shadow:inset 0 0 0 2px var(--acc)}.mx td.s{opacity:1;box-shadow:inset 0 0 0 2px var(--sec)}
+.mx td small{display:block;margin-top:2px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+label.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+label.chk input{width:20px;height:20px;accent-color:var(--acc)}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+ <div class="top">
+  <span class="tag t" data-en="Applied Math AI Homework | Quiz range Arfken Ch3.7–3.9 | Q1">應用數學 AI 作業｜小考範圍 Arfken Ch3.7–3.9｜Q1</span>
+  <div class="btns"><button id="langBtn">English</button><button id="dlBtn" class="t" data-en="Download HTML">下載 HTML</button></div>
+ </div>
+ <h1 class="t" data-en="One closed curve: the normal integral counts charge, the tangential integral counts current">同一條曲線，法向積分數電荷，切向積分數電流</h1>
+ <p class="t" data-en="Place line charges or line currents on the plane and drag the closed Bézier curve. The plot shows the integral accumulated along arc length from L = 0. However the curve twists, the value after one full loop depends only on which sources it encloses.">在平面上放線電荷或線電流，拖動封閉的 Bézier 曲線。下方圖表畫出從 L = 0 出發、沿弧長累積的積分。不管曲線怎麼扭，走完一圈的值只取決於圈住了哪些源。</p>
+</div></header>
+
+<section class="ex"><div class="wrap"><div class="card" style="padding:22px">
+<div class="cols">
+<div>
+<h2 class="t" data-en="Problem">題目</h2>
+<p class="t" data-en="Several infinite line charges \(\lambda_i\) (or line currents \(I_i\)) stand perpendicular to the plane. Take any closed curve \(C\), start at \(L=0\), go once around, and compute the integrals accumulated along arc length:">平面上有若干條垂直紙面的無限長線電荷 \(\lambda_i\)（或線電流 \(I_i\)）。任取一條封閉曲線 \(C\)，從 \(L=0\) 出發走一圈，計算沿弧長累積的</p>
+<div class="eq">\[\Phi(L)=\int_0^L \mathbf E\cdot\hat{\mathbf n}\,dl,\qquad \Gamma(L)=\int_0^L \mathbf E\cdot\hat{\mathbf t}\,dl\]</div>
+<p class="t" data-en="Verify the 2D divergence theorem and Stokes' theorem, i.e. the integral forms of Gauss's law and Ampère's law. Explain why the full-loop value depends only on which sources are enclosed, not on the shape of the curve.">驗證 2D 散度定理與 Stokes 定理，也就是 Gauss 定律與 Ampère 定律的積分形式。並說明為什麼走完一圈的值只取決於圈住了哪些源，跟曲線的形狀無關。</p>
+
+<h2 class="t" data-en="Physical principles ① The integrand is really dθ">物理原理解析 ① 被積函數其實是 dθ</h2>
+<p class="t" data-en="A line charge has field \(\mathbf E=\lambda\hat{\mathbf r}/(2\pi\varepsilon_0 r)\). A small piece \(dl\) of the curve subtends an angle \(d\theta=(\hat{\mathbf r}\cdot\hat{\mathbf n})\,dl/r\) as seen from the source, so">線電荷的場是 \(\mathbf E=\lambda\hat{\mathbf r}/(2\pi\varepsilon_0 r)\)。曲線上一小段 \(dl\) 在源看來張開的角度是 \(d\theta=(\hat{\mathbf r}\cdot\hat{\mathbf n})\,dl/r\)，所以</p>
+<div class="eq">\[\mathbf E\cdot\hat{\mathbf n}\,dl=\frac{\lambda}{2\pi\varepsilon_0}\,d\theta\;\Rightarrow\;\oint \mathbf E\cdot\hat{\mathbf n}\,dl=\frac{\lambda}{2\pi\varepsilon_0}\cdot 2\pi w=\frac{w\lambda}{\varepsilon_0}\]</div>
+<p class="t" data-en="Here \(w\) is the winding number of the curve around the source: \(w=0\) outside, \(w=1\) inside. A self-intersecting curve can give \(w=2\) or \(-1\); the canvas labels it next to the source.">其中 \(w\) 是曲線繞源的圈數（winding number）。源在曲線外時 \(w=0\)，在曲線內時 \(w=1\)。如果曲線自交，可能出現 \(w=2\) 或 \(-1\)，畫面上會在源旁邊標出來。</p>
+<p class="t" data-en="The tangential part is \(\mathbf E\cdot\hat{\mathbf t}\,dl=\frac{\lambda}{2\pi\varepsilon_0}\,d(\ln r)\), an exact differential, so one full loop always returns to 0. It may wander on the way, but the end point is always zero.">切向分量則是 \(\mathbf E\cdot\hat{\mathbf t}\,dl=\frac{\lambda}{2\pi\varepsilon_0}\,d(\ln r)\)，是一個全微分 (exact differential)，所以走一圈必定回到 0。中途可以起伏，但終點一定歸零。</p>
+
+<h2 class="t" data-en="② Charge–current duality">② 電荷與電流的對偶 (duality)</h2>
+<p class="t" data-en="A line current has \(\mathbf B=\mu_0 I\hat{\boldsymbol\phi}/(2\pi r)\) with \(\hat{\boldsymbol\phi}=\hat{\mathbf z}\times\hat{\mathbf r}\). Since \(\hat{\mathbf n}=\hat{\mathbf t}\times\hat{\mathbf z}\), we get \(\mathbf B\cdot\hat{\mathbf t}=(\hat{\mathbf z}\times\hat{\mathbf r})\cdot\hat{\mathbf t}=\hat{\mathbf r}\cdot(\hat{\mathbf t}\times\hat{\mathbf z})=\hat{\mathbf r}\cdot\hat{\mathbf n}\). Hence:">線電流的場是 \(\mathbf B=\mu_0 I\hat{\boldsymbol\phi}/(2\pi r)\)，且 \(\hat{\boldsymbol\phi}=\hat{\mathbf z}\times\hat{\mathbf r}\)。又 \(\hat{\mathbf n}=\hat{\mathbf t}\times\hat{\mathbf z}\)，所以 \(\mathbf B\cdot\hat{\mathbf t}=(\hat{\mathbf z}\times\hat{\mathbf r})\cdot\hat{\mathbf t}=\hat{\mathbf r}\cdot(\hat{\mathbf t}\times\hat{\mathbf z})=\hat{\mathbf r}\cdot\hat{\mathbf n}\)。結果是：</p>
+<div class="eq">\[\mathbf B\cdot\hat{\mathbf t}\,dl=\frac{\mu_0 I}{2\pi}\,d\theta\;\Rightarrow\;\oint \mathbf B\cdot\hat{\mathbf t}\,dl=w\,\mu_0 I\]</div>
+<p class="t" data-en="With the same source positions, switching charge ↔ current leaves the main curve <b>exactly unchanged</b>; only its meaning changes from flux to circulation. The comparison curve flips sign, because \(\mathbf B\cdot\hat{\mathbf n}\,dl=-\frac{\mu_0 I}{2\pi}d(\ln r)\). This is the swap \(\nabla\cdot\mathbf E\leftrightarrow\nabla\times\mathbf B\) in the table.">用相同的源位置切換「電荷 ↔ 電流」時，主曲線的形狀<b>完全不變</b>，只有物理意義從「通量」變成「環量」。對照曲線則上下翻轉，因為 \(\mathbf B\cdot\hat{\mathbf n}\,dl=-\frac{\mu_0 I}{2\pi}d(\ln r)\)。這正好對應表格中 \(\nabla\cdot\mathbf E\leftrightarrow\nabla\times\mathbf B\) 的位置互換。</p>
+</div>
+<div>
+<h2 class="t" data-en="③ Why line charges, not point charges">③ 為什麼要用線電荷，不能用點電荷</h2>
+<p class="t" data-en="For Gauss's law to hold in 2D, the field must satisfy \(\nabla\cdot\mathbf E=0\) away from sources with \(E\propto 1/r\): an infinite line charge. A 3D point charge (\(E\propto 1/r^2\)) cut by a plane leaks flux out of the plane, so \(\oint\mathbf E\cdot\hat{\mathbf n}\,dl\) is no longer a topological quantity. Tick the control option and drag the curve without crossing any charge: the value changes with the size of the curve.">2D 的 Gauss 定律要成立，場必須滿足 \(\nabla\cdot\mathbf E=0\)（源以外），且 \(E\propto 1/r\)，也就是無限長線電荷。如果把 3D 點電荷（\(E\propto 1/r^2\)）切一個平面來看，通量有一部分穿出了紙面，平面上的 \(\oint\mathbf E\cdot\hat{\mathbf n}\,dl\) 就不再是拓撲量 (topological quantity)。勾選「對照組」後拖動曲線，不跨過任何電荷，積分值也會跟著曲線大小改變。</p>
+<div class="eq">\[\text{2D: }\nabla\cdot\frac{\hat{\mathbf r}}{r}=2\pi\,\delta^2(\mathbf r)\qquad \text{3D: }\nabla\cdot\frac{\hat{\mathbf r}}{r^2}=4\pi\,\delta^3(\mathbf r)\]</div>
+
+<h2 class="t" data-en="④ Link to 3.9 potential theory">④ 連到 3.9 位勢理論 (potential theory)</h2>
+<p class="t" data-en="The electrostatic field has a single-valued scalar potential \(\varphi=-\frac{\lambda}{2\pi\varepsilon_0}\ln r\), \(\mathbf E=-\nabla\varphi\), so \(\oint\mathbf E\cdot\hat{\mathbf t}\,dl=0\): path independence.">靜電場有單值的純量位勢 \(\varphi=-\frac{\lambda}{2\pi\varepsilon_0}\ln r\)，\(\mathbf E=-\nabla\varphi\)，所以 \(\oint\mathbf E\cdot\hat{\mathbf t}\,dl=0\)，路徑無關 (path independence)。</p>
+<p class="t" data-en="Outside the wire the magnetic field also has \(\nabla\times\mathbf B=0\), yet \(\oint\mathbf B\cdot\hat{\mathbf t}\,dl=\mu_0 I\neq0\) around it. The magnetic scalar potential \(\varphi_m=-\mu_0 I\theta/(2\pi)\) is multi-valued: with the wire removed the region is not simply connected. So “\(\nabla\times\mathbf F=0\Rightarrow\mathbf F\) conservative” holds only in simply connected regions. This is Arfken's classic counterexample \(\mathbf F=(-y,x)/(x^2+y^2)\), which is exactly the B field of each wire.">導線外的磁場也滿足 \(\nabla\times\mathbf B=0\)，但繞導線一圈 \(\oint\mathbf B\cdot\hat{\mathbf t}\,dl=\mu_0 I\neq0\)。原因是它的磁純量位勢 \(\varphi_m=-\mu_0 I\theta/(2\pi)\) 是多值函數 (multi-valued)：挖掉導線之後，區域不是單連通 (simply connected)。所以「\(\nabla\times\mathbf F=0\Rightarrow\mathbf F\) 是保守場」只在單連通區域成立。這就是 Arfken 裡 \(\mathbf F=(-y,x)/(x^2+y^2)\) 那個經典反例：每條導線的 B 場就是它。</p>
+
+<h2 class="t" data-en="Likely oral-exam questions">口試可能被問</h2>
+<ul class="qa">
+<li class="t" data-en="<b>Why does the accumulated curve jump suddenly?</b> Near a source the same \(dl\) subtends a large \(d\theta\)."><b>累積曲線為什麼會突然陡升？</b>　曲線經過源附近時，同樣長度的 \(dl\) 張開很大的 \(d\theta\)。</li>
+<li class="t" data-en="<b>What if the curve is reversed?</b> Both \(\hat{\mathbf n}\) and \(\hat{\mathbf t}\) flip, \(w\) changes sign, giving \(-Q_{\rm enc}/\varepsilon_0\)."><b>把曲線反向會怎樣？</b>　\(\hat{\mathbf n}\) 和 \(\hat{\mathbf t}\) 都反向，\(w\) 變號，結果變成 \(-Q_{\rm enc}/\varepsilon_0\)。</li>
+<li class="t" data-en="<b>What if a source lies on the curve?</b> The integrand diverges there; the premise of Gauss's law (no source on the boundary) fails and the page warns. The principal value gives one half."><b>源剛好在曲線上呢？</b>　被積函數在那一點發散，Gauss 定律的前提（源不在邊界上）失效，畫面會警告。主值 (principal value) 會給出一半。</li>
+<li class="t" data-en="<b>Relation to Green's theorem?</b> In the plane, the divergence theorem and Stokes' theorem are two forms of Green's theorem: \(\oint(P\,dx+Q\,dy)=\iint\left(\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}\right)dA\)."><b>這跟 Green's theorem 什麼關係？</b>　平面上的散度定理與 Stokes 定理都是 Green's theorem 的兩種寫法：\(\oint(P\,dx+Q\,dy)=\iint\left(\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}\right)dA\)。</li>
+</ul>
+<p class="mute t" style="font-size:14px" data-en="Numerics: each Bézier segment (control points from Catmull-Rom) is summed with 360 midpoints (midpoint rule); the theory value comes from each source's winding number.">數值方法：每段 Bézier（Catmull-Rom 自動產生控制點）取 360 個中點 (midpoint rule) 求和，理論值由各源的 winding number 計算。</p>
+</div>
+</div>
+</div></div></section>
+
+<main class="wrap lab">
+ <section>
+  <div class="card">
+   <canvas id="field" aria-label="field and closed curve"></canvas>
+   <p class="hint t" data-en="Click empty space: add source · Click a source: flip sign · Drag: move source or anchor · Drag a source off the edge: delete">點空白處：新增源　·　點一下源：翻轉正負　·　拖曳：移動源或錨點　·　把源拖出邊界：刪除</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+   <canvas id="plot" aria-label="accumulated integral vs arc length"></canvas>
+   <div class="row"><span class="lbl t" data-en="Position along curve (%)">沿曲線走到（%）</span><input id="scrub" type="range" min="0" max="99.9" step="0.1" value="15"><input id="scrubN" type="number" min="0" max="99.9" step="0.1" value="15"></div>
+   <p class="hint t" data-en="Drag on the plot or use the slider/number box: the point on the curve moves with it and shows t̂, n̂ and the field vector there.">在圖上拖動或用滑桿／數字框，曲線上的點會同步移動，並畫出該處的 t̂、n̂ 與場向量。</p>
+  </div>
+ </section>
+
+ <aside>
+  <div class="card">
+   <div class="row"><span class="lbl t" data-en="Source">源</span>
+    <span class="seg"><button id="mE" aria-pressed="true" class="t" data-en="Charge λ → E">電荷 λ → E</button><button id="mB" aria-pressed="false" class="t" data-en="Current I → B">電流 I → B</button></span></div>
+   <div class="row"><span class="lbl t" data-en="Add">新增</span>
+    <span class="seg"><button id="pP" aria-pressed="true">+λ</button><button id="pN" aria-pressed="false">−λ</button></span></div>
+   <div class="row"><span class="lbl t" data-en="Strength |λ| = |I|">源強度 |λ| = |I|</span><input id="q0" type="range" min="0.2" max="3" step="0.1" value="1"><input id="q0N" type="number" min="0.2" max="3" step="0.1" value="1"></div>
+   <div class="row"><span class="lbl t" data-en="Preset">情境</span><button data-pre="0" class="t" data-en="Sketch">草圖</button><button data-pre="1" id="pre1">偶極</button><button data-pre="2" id="pre2">單一源</button></div>
+   <div class="row"><span class="lbl t" data-en="Curve">曲線</span><button id="addA" class="t" data-en="+Anchor">＋錨點</button><button id="delA" class="t" data-en="−Anchor">−錨點</button><button id="rev" class="t" data-en="Reverse">反轉方向</button><button id="resetC" class="t" data-en="Reset">重設</button></div>
+   <div class="row"><button id="undo" class="t" data-en="Undo">復原 Undo</button><button id="clr" class="t" data-en="Clear sources">清空源</button></div>
+   <label class="chk" id="c3dBox"><input type="checkbox" id="c3d"><span class="t" data-en="Control: use 3D point charges (E ∝ 1/r²)">對照組：改用 3D 點電荷（E ∝ 1/r²）</span></label>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+   <div class="read">
+    <div><span id="lP"></span><div class="big" id="vP">0</div></div>
+    <div><span id="lT"></span><div class="big" id="vT" style="color:var(--ink)">0</div></div>
+    <div><span id="lS"></span><div class="big2" id="vS">0</div></div>
+    <div><span class="t" data-en="Curve length L">曲線總長 L</span><div class="big2" id="vL" style="color:var(--ink)">0</div></div>
+   </div>
+   <p id="encl" class="hint"></p>
+   <div id="warn" role="status"></div>
+   <p class="hint t" data-en="Units: ε₀ = μ₀ = 1, all sources share the strength set above. ⊙ = current out of page, ⊗ = into page. Curve direction follows anchor order, counterclockwise by default.">單位取 ε₀ = μ₀ = 1，所有源的強度由上方「源強度」設定。⊙ 代表電流出紙面，⊗ 代表入紙面。曲線方向依錨點順序，預設逆時針 (counterclockwise)。</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+   <h3 style="font-size:18px" class="t" data-en="Corresponding static Maxwell equations">對應的靜態 Maxwell 方程式</h3>
+   <table class="mx">
+    <tr><th></th><th class="t" data-en="Charge → E">電荷 → E</th><th class="t" data-en="Current → B">電流 → B</th></tr>
+    <tr><th class="t" data-en="divergence">散度<br><small>divergence</small></th><td id="eEd">\(\nabla\cdot\mathbf E=\rho/\varepsilon_0\)<small>\(\oint\mathbf E\cdot\hat{\mathbf n}\,dl=\lambda_{\rm enc}/\varepsilon_0\)</small></td><td id="eBd">\(\nabla\cdot\mathbf B=0\)<small>\(\oint\mathbf B\cdot\hat{\mathbf n}\,dl=0\)</small></td></tr>
+    <tr><th class="t" data-en="curl">旋度<br><small>curl</small></th><td id="eEc">\(\nabla\times\mathbf E=0\)<small>\(\oint\mathbf E\cdot\hat{\mathbf t}\,dl=0\)</small></td><td id="eBc">\(\nabla\times\mathbf B=\mu_0\mathbf J\)<small>\(\oint\mathbf B\cdot\hat{\mathbf t}\,dl=\mu_0 I_{\rm enc}\)</small></td></tr>
+   </table>
+   <p class="hint t" data-en="<b style='color:var(--acc)'>Pink box</b>: main curve in the plot. <b style='color:var(--sec)'>Green box</b>: comparison curve. Static case only; the ∂B/∂t and ∂E/∂t (displacement current) terms are left for Q2."><b style="color:var(--acc)">粉框</b>：圖中的主曲線　<b style="color:var(--sec)">綠框</b>：對照曲線。這裡只看靜態；∂B/∂t 與 ∂E/∂t 項（位移電流 displacement current）留給 Q2。</p>
+  </div>
+ </aside>
+</main>
+
+<script>
+/* ---------- KaTeX 自動重新渲染（setTimeout，背景分頁也會跑） ---------- */
+function tex(){ if(window.renderMathInElement) renderMathInElement(document.body,{
+ delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],
+ ignoredTags:['script','noscript','style','textarea','option','select'],throwOnError:false}); }
+let texPending=false;
+new MutationObserver(()=>{if(texPending)return;texPending=true;setTimeout(()=>{texPending=false;tex()},0)})
+ .observe(document.body,{childList:true,subtree:true,characterData:true});
+
+/* ---------- 中英切換 ---------- */
+let lang='zh';
+const T=(zh,en)=>lang==='zh'?zh:en;
+document.querySelectorAll('.t').forEach(el=>{el.dataset.zh=el.innerHTML});
+function setLang(l){lang=l;document.documentElement.lang=l==='zh'?'zh-Hant':'en';
+ document.querySelectorAll('.t').forEach(el=>{el.innerHTML=l==='zh'?el.dataset.zh:el.dataset.en});
+ document.getElementById('langBtn').textContent=l==='zh'?'English':'中文';
+ if(window.__render)window.__render();}
+document.getElementById('langBtn').onclick=()=>setLang(lang==='zh'?'en':'zh');
+document.getElementById('dlBtn').onclick=()=>{
+ fetch(location.href).then(r=>r.text()).catch(()=>null).then(s=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([s||'<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'}));
+  a.download='q1_gauss_ampere.html';a.click();});};
+
+{
+const $=id=>document.getElementById(id);
+const fc=$('field'),pc=$('plot'),fx=fc.getContext('2d'),px=pc.getContext('2d');
+const TAU=2*Math.PI,M=360;
+let mode='E',place=1,show3D=false,scrub=.15,q0=1,W=600,H=400,k=60,W2=600,H2=220,dpr=1;
+let srcE=[],srcB=[],anchors=[],pts=[],Lc=[],Pc=[],Sc=[],wind=[],minD=9,total=0;
+const preS=[
+ [{x:-3.8,y:2.2,s:1},{x:-0.8,y:2.7,s:-1},{x:0.4,y:0.3,s:1},{x:2.5,y:-1.2,s:1},{x:-1.2,y:-1.2,s:-1},{x:-3.9,y:-2.3,s:-1},{x:3.9,y:2.4,s:1}],
+ [{x:-0.8,y:0,s:1},{x:0.8,y:0,s:-1}],
+ [{x:0.2,y:0,s:1}]];
+const preB=[preS[0],[{x:-0.8,y:0,s:1},{x:0.8,y:0,s:-1}],[{x:-0.8,y:0,s:1},{x:0.8,y:0,s:1}]];
+const defA=()=>[{x:-1.8,y:-1.9},{x:3.2,y:-2.0},{x:3.5,y:-0.4},{x:1.6,y:2.0},{x:-1.5,y:1.0},{x:-3.0,y:-1.0}];
+const cp=a=>a.map(o=>({...o}));
+const src=()=>mode==='E'?srcE:srcB;
+
+function pal(){
+ const t=document.documentElement.dataset.theme;
+ const dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ return dark?{bg:'#0e1b3a',grid:'#17284d',ink:'#e8edf8',mute:'#9eabc8',acc:'#ff4f8f',sec:'#3dcbcc',pos:'#ff6d61',neg:'#6aa5ff',fill:'rgba(255,79,143,.09)'}
+ :{bg:'#ffffff',grid:'#eceff6',ink:'#0b1f4b',mute:'#52607e',acc:'#e0115f',sec:'#0b8a8c',pos:'#cf3328',neg:'#1d5ccc',fill:'rgba(224,17,95,.06)'};
+}
+
+/* ---- state, undo, storage ---- */
+let undoS=[];
+const snap=()=>JSON.stringify({srcE,srcB,anchors});
+function push(){undoS.push(snap());if(undoS.length>80)undoS.shift()}
+function restore(s){const o=JSON.parse(s);srcE=o.srcE;srcB=o.srcB;anchors=o.anchors}
+function save(){try{localStorage.setItem('q1ga',JSON.stringify({srcE,srcB,anchors,mode}))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem('q1ga')||'null');if(o&&o.anchors&&o.anchors.length>=3){srcE=o.srcE;srcB=o.srcB;anchors=o.anchors;mode=o.mode==='B'?'B':'E'}}catch(e){}
+if(anchors.length<3){anchors=defA();srcE=cp(preS[0]);srcB=cp(preB[0])}
+
+/* ---- geometry ---- */
+function segs(){
+ const n=anchors.length,P=anchors,out=[];
+ for(let i=0;i<n;i++){
+  const p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];
+  out.push([p1,{x:p1.x+(p2.x-p0.x)/6,y:p1.y+(p2.y-p0.y)/6},{x:p2.x-(p3.x-p1.x)/6,y:p2.y-(p3.y-p1.y)/6},p2]);
+ }
+ return out;
+}
+function bez(s,t){
+ const [a,b,c,d]=s,u=1-t;
+ return {x:u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*d.x,y:u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*d.y,
+  dx:3*(u*u*(b.x-a.x)+2*u*t*(c.x-b.x)+t*t*(d.x-c.x)),dy:3*(u*u*(b.y-a.y)+2*u*t*(c.y-b.y)+t*t*(d.y-c.y))};
+}
+function field(x,y){
+ let ex=0,ey=0;
+ for(const q of src()){
+  const rx=x-q.x,ry=y-q.y,r2=rx*rx+ry*ry+1e-12,s=q.s*q0;
+  if(mode==='E'){const c=show3D?s/(2*TAU*r2*Math.sqrt(r2)):s/(TAU*r2);ex+=c*rx;ey+=c*ry}
+  else{const c=s/(TAU*r2);ex-=c*ry;ey+=c*rx}
+ }
+ return [ex,ey];
+}
+function compute(){
+ pts=[];
+ for(const s of segs())for(let j=0;j<M;j++){
+  const b=bez(s,(j+.5)/M),sp=Math.hypot(b.dx,b.dy)||1e-9;
+  pts.push({x:b.x,y:b.y,tx:b.dx/sp,ty:b.dy/sp,dl:sp/M});
+ }
+ const N=pts.length;Lc=new Float64Array(N+1);Pc=new Float64Array(N+1);Sc=new Float64Array(N+1);
+ minD=9;
+ for(let j=0;j<N;j++){
+  const p=pts[j],[ex,ey]=field(p.x,p.y),nx=p.ty,ny=-p.tx;
+  const en=ex*nx+ey*ny,et=ex*p.tx+ey*p.ty;
+  p.f=[ex,ey];
+  Pc[j+1]=Pc[j]+(mode==='E'?en:et)*p.dl;
+  Sc[j+1]=Sc[j]+(mode==='E'?et:en)*p.dl;
+  Lc[j+1]=Lc[j]+p.dl;
+  for(const q of src()){const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<minD)minD=d}
+ }
+ total=Lc[N];
+ wind=src().map(q=>{
+  let sum=0,prev=Math.atan2(pts[0].y-q.y,pts[0].x-q.x);
+  for(let j=1;j<=N;j++){const p=pts[j%N],a=Math.atan2(p.y-q.y,p.x-q.x);let d=a-prev;
+   if(d>Math.PI)d-=TAU;else if(d<-Math.PI)d+=TAU;sum+=d;prev=a}
+  return Math.round(sum/TAU);
+ });
+}
+
+/* ---- sizing (高度由寬度算出，不讀 canvas.height，不會越畫越高) ---- */
+const toP=(x,y)=>[W/2+x*k,H/2-y*k];
+const toW=(a,b)=>({x:(a-W/2)/k,y:(H/2-b)/k});
+function size(){
+ dpr=window.devicePixelRatio||1;
+ W=fc.clientWidth;H=Math.round(Math.max(320,Math.min(620,W*.66)));k=W/10;
+ fc.style.height=H+'px';fc.width=W*dpr;fc.height=H*dpr;
+ W2=pc.clientWidth;H2=Math.round(Math.max(200,Math.min(280,W2*.34)));
+ pc.style.height=H2+'px';pc.width=W2*dpr;pc.height=H2*dpr;
+ render();
+}
+
+/* ---- drawing helpers ---- */
+function arrow(c,x0,y0,x1,y1,col,w,h){
+ c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+ const a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);
+ c.lineTo(x1-h*Math.cos(a-.45),y1-h*Math.sin(a-.45));c.lineTo(x1-h*Math.cos(a+.45),y1-h*Math.sin(a+.45));c.closePath();c.fill();
+}
+const fmt=v=>(Math.abs(v)<5e-4?0:v).toFixed(3).replace('-','−');
+
+function drawField(){
+ const C=pal(),c=fx;c.setTransform(dpr,0,0,dpr,0,0);
+ c.fillStyle=C.bg;c.fillRect(0,0,W,H);
+ c.strokeStyle=C.grid;c.lineWidth=1;
+ for(let x=-5;x<=5;x++){const [a]=toP(x,0);c.beginPath();c.moveTo(a,0);c.lineTo(a,H);c.stroke()}
+ for(let y=-Math.floor(H/2/k);y<=H/2/k;y++){const [,b]=toP(0,y);c.beginPath();c.moveTo(0,b);c.lineTo(W,b);c.stroke()}
+ const sp=Math.max(26,W/26),cells=[];
+ for(let a=sp/2;a<W;a+=sp)for(let b=sp/2;b<H;b+=sp){
+  const w=toW(a,b);if(src().some(q=>{const [qa,qb]=toP(q.x,q.y);return Math.hypot(qa-a,qb-b)<16}))continue;
+  const [ex,ey]=field(w.x,w.y);cells.push([a,b,ex,ey,Math.hypot(ex,ey)]);
+ }
+ const ms=cells.map(e=>e[4]).sort((p,q)=>p-q),m0=(ms[Math.floor(ms.length/2)]||1)*1.4;
+ c.globalAlpha=.42;
+ for(const [a,b,ex,ey,m] of cells){if(m<1e-9)continue;const l=sp*.42*(1-Math.exp(-m/m0)),ux=ex/m,uy=-ey/m;
+  arrow(c,a-ux*l/2,b-uy*l/2,a+ux*l/2,b+uy*l/2,C.mute,1.2,4)}
+ c.globalAlpha=1;
+ const S=segs();c.beginPath();let [sa,sb]=toP(S[0][0].x,S[0][0].y);c.moveTo(sa,sb);
+ for(const [,b1,b2,b3] of S){const p1=toP(b1.x,b1.y),p2=toP(b2.x,b2.y),p3=toP(b3.x,b3.y);c.bezierCurveTo(p1[0],p1[1],p2[0],p2[1],p3[0],p3[1])}
+ c.closePath();c.fillStyle=C.fill;c.fill('nonzero');c.strokeStyle=C.acc;c.lineWidth=2.6;c.stroke();
+ c.globalAlpha=.35;c.strokeStyle=C.mute;c.lineWidth=1;
+ for(const [a,b1,b2,d] of S){for(const [p,q] of [[a,b1],[d,b2]]){const u=toP(p.x,p.y),v=toP(q.x,q.y);c.beginPath();c.moveTo(u[0],u[1]);c.lineTo(v[0],v[1]);c.stroke();c.strokeRect(v[0]-2.5,v[1]-2.5,5,5)}}
+ c.globalAlpha=1;
+ const N=pts.length;
+ for(let i=1;i<8;i++){const p=pts[Math.floor(N*i/8)],[a,b]=toP(p.x,p.y),ang=Math.atan2(-p.ty,p.tx);
+  c.save();c.translate(a,b);c.rotate(ang);c.fillStyle=C.acc;c.beginPath();c.moveTo(7,0);c.lineTo(-5,-6);c.lineTo(-2,0);c.lineTo(-5,6);c.closePath();c.fill();c.restore()}
+ const [s0a,s0b]=toP(pts[0].x,pts[0].y);c.fillStyle=C.ink;c.beginPath();c.arc(s0a,s0b,5,0,TAU);c.fill();
+ c.font='600 13px "Red Hat Text",sans-serif';c.fillText('L = 0',s0a+8,s0b+16);
+ for(const a of anchors){const [x,y]=toP(a.x,a.y);c.fillStyle=C.bg;c.strokeStyle=C.acc;c.lineWidth=2.4;c.beginPath();c.arc(x,y,7,0,TAU);c.fill();c.stroke()}
+ src().forEach((q,i)=>{
+  const [x,y]=toP(q.x,q.y),col=q.s>0?C.pos:C.neg,w=wind[i]||0;
+  if(w!==0){c.strokeStyle=C.acc;c.lineWidth=2;c.setLineDash([4,3]);c.beginPath();c.arc(x,y,17,0,TAU);c.stroke();c.setLineDash([]);
+   if(w!==1){c.fillStyle=C.acc;c.font='700 13px "Red Hat Text",sans-serif';c.fillText('w='+String(w).replace('-','−'),x+18,y-14)}}
+  c.globalAlpha=q.del?.35:1;c.fillStyle=col;c.beginPath();c.arc(x,y,11,0,TAU);c.fill();c.strokeStyle='#fff';c.lineWidth=2;
+  if(mode==='E'){c.beginPath();c.moveTo(x-5,y);c.lineTo(x+5,y);if(q.s>0){c.moveTo(x,y-5);c.lineTo(x,y+5)}c.stroke()}
+  else if(q.s>0){c.fillStyle='#fff';c.beginPath();c.arc(x,y,3.2,0,TAU);c.fill()}
+  else{c.beginPath();c.moveTo(x-4.5,y-4.5);c.lineTo(x+4.5,y+4.5);c.moveTo(x+4.5,y-4.5);c.lineTo(x-4.5,y+4.5);c.stroke()}
+  c.globalAlpha=1;
+ });
+ const j=Math.min(N-1,Math.floor(scrub*N)),p=pts[j],[a,b]=toP(p.x,p.y),L=36;
+ const [ex,ey]=p.f,m=Math.hypot(ex,ey)||1e-9,fl=Math.min(70,22+18*Math.log1p(m/(m0||1)));
+ arrow(c,a,b,a+p.tx*L,b-p.ty*L,C.sec,2,7);
+ arrow(c,a,b,a+p.ty*L,b+p.tx*L,C.acc,2,7);
+ arrow(c,a,b,a+ex/m*fl,b-ey/m*fl,C.ink,2.4,8);
+ c.fillStyle=C.ink;c.beginPath();c.arc(a,b,5,0,TAU);c.fill();
+ c.font='italic 600 14px "Red Hat Text",serif';
+ c.fillStyle=C.sec;c.fillText('t̂',a+p.tx*(L+10)-4,b-p.ty*(L+10)+5);
+ c.fillStyle=C.acc;c.fillText('n̂',a+p.ty*(L+10)-4,b+p.tx*(L+10)+5);
+ c.fillStyle=C.ink;c.fillText(mode==='E'?'E':'B',a+ex/m*(fl+10)-4,b-ey/m*(fl+10)+5);
+}
+
+function drawPlot(theory){
+ const C=pal(),c=px;c.setTransform(dpr,0,0,dpr,0,0);
+ c.fillStyle=C.bg;c.fillRect(0,0,W2,H2);
+ const N=pts.length,ml=46,mr=W2<520?16:118,mt=14,mb=34,iw=W2-ml-mr,ih=H2-mt-mb;
+ let lo=0,hi=0;for(let j=0;j<=N;j+=4){lo=Math.min(lo,Pc[j],Sc[j]);hi=Math.max(hi,Pc[j],Sc[j])}
+ lo=Math.min(lo,theory);hi=Math.max(hi,theory);const pad=Math.max(.15,(hi-lo)*.1);lo-=pad;hi+=pad;
+ const X=l=>ml+l/total*iw,Y=v=>mt+(hi-v)/(hi-lo)*ih;
+ c.strokeStyle=C.grid;c.lineWidth=1;c.fillStyle=C.mute;c.font='12px "Red Hat Text","Noto Sans TC",sans-serif';
+ const r=hi-lo,step=r>24?8:r>12?4:r>6?2:r>2.5?1:.5;
+ for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){c.beginPath();c.moveTo(ml,Y(v));c.lineTo(ml+iw,Y(v));c.stroke();c.fillText(String(+v.toFixed(1)).replace('-','−'),6,Y(v)+4)}
+ c.strokeStyle=C.mute;c.beginPath();c.moveTo(ml,Y(0));c.lineTo(ml+iw,Y(0));c.stroke();
+ c.fillText(T('L（弧長 arc length）→','L (arc length) →'),ml+iw-150,H2-10);c.fillText('0',ml-3,H2-18);
+ c.fillText(total.toFixed(2),ml+iw-22,H2-18);
+ c.setLineDash([6,5]);c.strokeStyle=C.acc;c.beginPath();c.moveTo(ml,Y(theory));c.lineTo(ml+iw,Y(theory));c.stroke();c.setLineDash([]);
+ const line=(A,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let j=0;j<=N;j+=2){const xx=X(Lc[j]),yy=Y(A[j]);j?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.lineTo(X(Lc[N]),Y(A[N]));c.stroke()};
+ line(Sc,C.sec,2);line(Pc,C.acc,2.6);
+ const j=Math.min(N,Math.floor(scrub*N));c.strokeStyle=C.ink;c.lineWidth=1;c.beginPath();c.moveTo(X(Lc[j]),mt);c.lineTo(X(Lc[j]),mt+ih);c.stroke();
+ for(const [A,col] of [[Pc,C.acc],[Sc,C.sec]]){c.fillStyle=col;c.beginPath();c.arc(X(Lc[j]),Y(A[j]),4.5,0,TAU);c.fill()}
+ const e=mode==='E';
+ const tl=e?'λenc/ε₀':'μ₀Ienc';
+ c.font='600 13px "Red Hat Text",sans-serif';
+ const lab=[[e?'∫E·n̂ dl':'∫B·t̂ dl',Pc[N],C.acc],[e?'∫E·t̂ dl':'∫B·n̂ dl',Sc[N],C.sec]];
+ if(mr>60){let y1=Y(lab[0][1]),y2=Y(lab[1][1]);if(Math.abs(y1-y2)<16){if(y1<=y2)y2=y1+16;else y1=y2+16}
+  c.fillStyle=C.acc;c.fillText(lab[0][0],ml+iw+8,y1+4);c.fillStyle=C.sec;c.fillText(lab[1][0],ml+iw+8,y2+4);
+  c.fillStyle=C.acc;c.font='12px "Red Hat Text","Noto Sans TC",sans-serif';c.fillText(tl+T(' 理論',' theory'),ml+iw+8,Y(theory)+(Math.abs(Y(theory)-y1)<14?-12:4));}
+ else{c.fillStyle=C.acc;c.fillText(lab[0][0],ml+6,mt+12);c.fillStyle=C.sec;c.fillText(lab[1][0],ml+90,mt+12)}
+}
+
+function render(){
+ if(!W)return;compute();
+ const e=mode==='E',th=q0*src().reduce((a,q,i)=>a+q.s*(wind[i]||0),0),N=pts.length;
+ drawField();drawPlot(th);
+ $('vP').textContent=fmt(Pc[N]);$('vS').textContent=fmt(Sc[N]);$('vT').textContent=fmt(th);$('vL').textContent=total.toFixed(2);
+ $('lP').textContent=e?'∮ E·n̂ dl':'∮ B·t̂ dl';
+ $('lS').textContent=(e?'∮ E·t̂ dl':'∮ B·n̂ dl')+T('（應為 0）',' (should be 0)');
+ $('lT').innerHTML=(e?'λ<sub>enc</sub>/ε₀':'μ₀I<sub>enc</sub>')+T(' 理論值',' theory');
+ const inside=src().map((q,i)=>[q,wind[i]]).filter(o=>o[1]);
+ const nm=q=>e?(q.s>0?'+λ':'−λ'):(q.s>0?'⊙':'⊗');
+ $('encl').textContent=inside.length?T('圈住：','Enclosed: ')+inside.map(([q,w])=>nm(q)+(w!==1?'×'+w:'')).join(T('、',', '))+T('　淨值 ','  net ')+fmt(th)
+  :T('沒有圈住任何源，主積分應為 0。','No source enclosed; the main integral should be 0.');
+ let w='';
+ if(minD<.07)w=T('⚠ 曲線太靠近源，被積函數接近發散，數值不可信（源在邊界上時定理不適用）。','⚠ The curve is too close to a source; the integrand nearly diverges and the number is unreliable (the theorem fails with a source on the boundary).');
+ else if(e&&show3D)w=T('對照組：3D 點電荷的平面通量不等於 λ_enc/ε₀，而且會隨曲線大小改變。','Control: the in-plane flux of 3D point charges is not λ_enc/ε₀ and changes with curve size.');
+ $('warn').textContent=w;
+ for(const id of ['eEd','eEc','eBd','eBc'])$(id).className='';
+ if(e){$('eEd').className='p';$('eEc').className='s'}else{$('eBc').className='p';$('eBd').className='s'}
+ $('mE').setAttribute('aria-pressed',e);$('mB').setAttribute('aria-pressed',!e);
+ $('pP').textContent=e?'+λ':T('⊙ 出紙面','⊙ out of page');$('pN').textContent=e?'−λ':T('⊗ 入紙面','⊗ into page');
+ $('pP').setAttribute('aria-pressed',place>0);$('pN').setAttribute('aria-pressed',place<0);
+ $('pre1').textContent=e?T('偶極','Dipole'):T('反向一對','Opposite pair');$('pre2').textContent=e?T('單一源','Single source'):T('同向一對','Parallel pair');
+ $('c3dBox').style.display=e?'flex':'none';
+ save();
+}
+window.__render=render;
+
+/* ---- field interaction ---- */
+let drag=null;
+const pos=ev=>{const r=fc.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top]};
+function hit(a,b){
+ for(let i=0;i<anchors.length;i++){const [x,y]=toP(anchors[i].x,anchors[i].y);if(Math.hypot(x-a,y-b)<14)return {kind:'a',i}}
+ const S=src();for(let i=S.length-1;i>=0;i--){const [x,y]=toP(S[i].x,S[i].y);if(Math.hypot(x-a,y-b)<15)return {kind:'s',i}}
+ return null;
+}
+fc.addEventListener('pointerdown',ev=>{
+ const [a,b]=pos(ev),h=hit(a,b);push();
+ if(h)drag={...h,sx:a,sy:b,moved:false};
+ else{src().push({...toW(a,b),s:place});drag={kind:'s',i:src().length-1,sx:a,sy:b,moved:true};render()}
+ fc.setPointerCapture(ev.pointerId);
+});
+fc.addEventListener('pointermove',ev=>{
+ const [a,b]=pos(ev);
+ if(!drag){fc.style.cursor=hit(a,b)?'grab':'crosshair';return}
+ if(Math.hypot(a-drag.sx,b-drag.sy)>4)drag.moved=true;
+ if(!drag.moved)return;
+ const w=toW(a,b);
+ if(drag.kind==='a'){anchors[drag.i]={x:Math.max(-4.9,Math.min(4.9,w.x)),y:Math.max(-H/2/k+.1,Math.min(H/2/k-.1,w.y))}}
+ else{const q=src()[drag.i];q.x=w.x;q.y=w.y;q.del=a<0||b<0||a>W||b>H}
+ render();
+});
+const end=()=>{
+ if(!drag)return;
+ if(drag.kind==='s'){const S=src(),q=S[drag.i];if(q){if(!drag.moved)q.s=-q.s;if(q.del)S.splice(drag.i,1);else delete q.del}}
+ drag=null;render();
+};
+fc.addEventListener('pointerup',end);fc.addEventListener('pointercancel',end);
+
+/* ---- plot scrub + slider/number ---- */
+function setScrub(f){scrub=Math.max(0,Math.min(.999,f));const v=(scrub*100).toFixed(1);$('scrub').value=v;$('scrubN').value=v;render()}
+function scrubAt(ev){
+ const r=pc.getBoundingClientRect(),ml=46,mr=W2<520?16:118,iw=W2-ml-mr,l=Math.max(0,Math.min(1,(ev.clientX-r.left-ml)/iw))*total;
+ let lo=0,hi=Lc.length-1;while(hi-lo>1){const m=(lo+hi)>>1;Lc[m]<l?lo=m:hi=m}
+ setScrub(lo/pts.length);
+}
+let pdn=false;
+pc.addEventListener('pointerdown',ev=>{pdn=true;pc.setPointerCapture(ev.pointerId);scrubAt(ev)});
+pc.addEventListener('pointermove',ev=>{if(pdn)scrubAt(ev)});
+pc.addEventListener('pointerup',()=>pdn=false);pc.addEventListener('pointercancel',()=>pdn=false);
+$('scrub').addEventListener('input',e=>setScrub(e.target.value/100));
+$('scrubN').addEventListener('change',e=>setScrub((+e.target.value||0)/100));
+function setQ(v){q0=Math.max(.2,Math.min(3,+v||1));$('q0').value=q0;$('q0N').value=q0;render()}
+$('q0').addEventListener('input',e=>setQ(e.target.value));
+$('q0N').addEventListener('change',e=>setQ(e.target.value));
+
+/* ---- buttons ---- */
+$('mE').onclick=()=>{mode='E';render()};
+$('mB').onclick=()=>{mode='B';render()};
+$('pP').onclick=()=>{place=1;render()};
+$('pN').onclick=()=>{place=-1;render()};
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{push();const i=+b.dataset.pre;if(mode==='E')srcE=cp(preS[i]);else srcB=cp(preB[i]);render()});
+$('c3d').onchange=e=>{show3D=e.target.checked;render()};
+$('addA').onclick=()=>{push();const S=segs();let bi=0,bl=-1;
+ S.forEach((s,i)=>{const l=Math.hypot(s[3].x-s[0].x,s[3].y-s[0].y);if(l>bl){bl=l;bi=i}});
+ const m=bez(S[bi],.5);anchors.splice(bi+1,0,{x:m.x,y:m.y});render()};
+$('delA').onclick=()=>{if(anchors.length<=3)return;push();anchors.pop();render()};
+$('rev').onclick=()=>{push();anchors=[anchors[0],...anchors.slice(1).reverse()];render()};
+$('resetC').onclick=()=>{push();anchors=defA();render()};
+$('clr').onclick=()=>{push();if(mode==='E')srcE=[];else srcB=[];render()};
+$('undo').onclick=()=>{const s=undoS.pop();if(s){restore(s);render()}};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}});
+
+$('c3d').checked=false;
+const ro=new ResizeObserver(size);ro.observe(fc);ro.observe(pc);
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+size();
+}
+tex();
+</script>
+</body>
+</html>
