@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<!-- 作者：Claude Opus 5.5（依使用者原始 q2_displacement_current.html 改成作業格式），20261216 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>位移電流：電容與 Ampère 迴路</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#070f26);--panel:light-dark(#ffffff,#0e1b3a);--ink:light-dark(#0b1f4b,#e8edf8);--mute:light-dark(#52607e,#9eabc8);--line:light-dark(#d5dbe8,#24345c);--band:light-dark(#0b1f4b,#0d2257);--acc:light-dark(#e0115f,#ff4f8f);--sec:light-dark(#0b8a8c,#3dcbcc);--pos:light-dark(#cf3328,#ff6d61);--neg:light-dark(#1d5ccc,#6aa5ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text","Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+input[type=number]{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 6px;width:100%;min-height:36px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+small,.mute{color:var(--mute)}
+.katex{font-size:1.05em;position:relative}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0;margin:.4em 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--band);color:#fff;padding:22px 0}
+header .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(26px,4.2vw,44px);font-weight:800}
+header p{margin:10px 0 0;color:#c9d4ee;max-width:72ch}
+header .tag{display:inline-block;margin-bottom:10px;font-size:14px;color:#ffd1e2}
+header .btns{display:flex;gap:8px;flex-wrap:wrap}
+header .btns button{background:transparent;color:#fff;border-color:#8fa0c8}
+
+.ex{padding:22px 0 6px}
+.ex h2{font-size:clamp(22px,2.8vw,28px);margin:26px 0 8px}
+.ex .cols>div>h2:first-child{margin-top:0}
+.ex p,.ex li{max-width:74ch}
+.eq{background:var(--bg);border-left:4px solid var(--acc);padding:4px 14px;margin:10px 0;border-radius:0 8px 8px 0;overflow-x:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 36px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ex table{border-collapse:collapse;font-size:15px;margin:10px 0}
+.ex table th,.ex table td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+.scroll{overflow-x:auto}
+
+.lab{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px 0 40px}
+@media(min-width:920px){.lab{grid-template-columns:minmax(0,1fr) 360px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
+#cv,#pl{display:block;width:100%;touch-action:none;border-radius:8px}
+#cv{cursor:ew-resize}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.lbl{font-size:14px;color:var(--mute);margin-right:2px}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.sl{display:grid;grid-template-columns:8em minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:14px}
+.big{font:800 40px/1 "Red Hat Display",sans-serif;color:var(--acc)}
+table.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
+table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:right}
+table.tb th:first-child,table.tb td:first-child{text-align:left}
+table.tb tr.on td{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+ <div class="top">
+  <span class="tag t" data-en="Applied Math AI Homework | Quiz range Arfken Ch3.7–3.9 | Q2">應用數學 AI 作業｜小考範圍 Arfken Ch3.7–3.9｜Q2</span>
+  <div class="btns"><button id="langBtn">English</button><button id="dlBtn" class="t" data-en="Download HTML">下載 HTML</button></div>
+ </div>
+ <h1 class="t" data-en="No charge flows between the plates, yet Ampère's law still has to count a current">板間沒有電荷在流，Ampère 定律卻還是要算到電流</h1>
+ <p class="t" data-en="One Ampère loop can bound infinitely many surfaces. Stokes' theorem says they must all give the same answer, yet a surface through the wire sees conduction current and one between the plates sees none. Drag the surface and see what makes up the difference.">同一個 Ampère 迴路可以配上無數個曲面。Stokes 定理說它們算出來必須一樣，但穿過導線的曲面看到傳導電流，穿過板間的曲面什麼都看不到。拖動曲面看看，是什麼東西補上了這個差額。</p>
+</div></header>
+
+<section class="ex"><div class="wrap"><div class="card" style="padding:22px"><div class="cols">
+<div>
+<h2 class="t" data-en="Problem">題目</h2>
+<p class="t" data-en="A parallel-plate capacitor has plate area \(A\) and gap \(d\). Take an Ampère loop \(C\) on the right wire (same radius as the plates). Consider two cases:">平行板電容，板面積 \(A\)，間距 \(d\)，在右邊導線上取一個 Ampère 迴路 \(C\)（半徑與板子相同）。考慮兩種情形：</p>
+<p class="t" data-en="<b>① Induced charging</b>: the left plate holds a fixed \(+Q_0\) and is isolated; the right plate starts neutral and is grounded through a resistor \(R\). The left plate's field pulls electrons through the wire onto the right plate, which accumulates \(-Q\); conventional current \(I\) flows out to the right. Finally the right plate holds \(-Q_0\) and the current stops."><b>① 感應充電</b>：左板固定帶 \(+Q_0\)，是孤立的；右板原本中性，經電阻 \(R\) 接地。左板的電場把電子經導線吸進右板，右板累積 \(-Q\)，傳統電流 \(I\) 從右板往右流出。最後右板帶 \(-Q_0\)，電流停止。</p>
+<p class="t" data-en="<b>② AC drive</b>: both plates are connected to an AC source, \(Q_{\rm L}=Q_0\sin\omega t\), \(Q_{\rm R}=-Q_{\rm L}\)."><b>② AC 驅動</b>：兩板接交流電源，\(Q_{\rm 左}=Q_0\sin\omega t\)，\(Q_{\rm 右}=-Q_{\rm 左}\)。</p>
+<p class="t" data-en="For the three surfaces bounded by \(C\) (“flat”, “bag between plates”, “bag around both plates”), compute the conduction and displacement current through each, and explain why Ampère's law needs the extra term \(\varepsilon_0\,\partial\mathbf E/\partial t\).">分別取「平面」「板間袋子」「包住兩板」三種以 \(C\) 為邊界的曲面，計算穿過的傳導電流與位移電流，說明為什麼 Ampère 定律必須補上 \(\varepsilon_0\,\partial\mathbf E/\partial t\)。</p>
+
+<h2 class="t" data-en="Physical principles ① Why a term must be added: ∇·(∇×B) = 0">物理原理解析 ① 為什麼一定要補一項：∇·(∇×B) = 0</h2>
+<p class="t" data-en="Two surfaces with the same boundary together form a closed surface \(S\). Stokes' theorem (3.8) plus the divergence theorem give">取兩個邊界相同的曲面，合起來就是一個封閉曲面 \(S\)。由 Stokes 定理（3.8）加上散度定理：</p>
+<div class="eq">\[\int_{S_1}(\nabla\times\mathbf B)\cdot d\mathbf a-\int_{S_2}(\nabla\times\mathbf B)\cdot d\mathbf a=\oint_S(\nabla\times\mathbf B)\cdot d\mathbf a=\int_V\nabla\cdot(\nabla\times\mathbf B)\,dV=0\]</div>
+<p class="t" data-en="So surface independence requires the integrand to be divergence-free. But while the capacitor charges, charge piles up on the plates and the continuity equation gives \(\nabla\cdot\mathbf J=-\partial\rho/\partial t\neq0\); writing only \(\nabla\times\mathbf B=\mu_0\mathbf J\) contradicts itself. Substituting Gauss's law \(\rho=\varepsilon_0\nabla\cdot\mathbf E\):">也就是說，曲面無關的前提是：被積函數的散度為零。但電容充電時，電荷在板上累積，連續方程式 (continuity equation) 給出 \(\nabla\cdot\mathbf J=-\partial\rho/\partial t\neq0\)，所以只寫 \(\nabla\times\mathbf B=\mu_0\mathbf J\) 會自相矛盾。用 Gauss 定律 \(\rho=\varepsilon_0\nabla\cdot\mathbf E\) 代回去：</p>
+<div class="eq">\[\nabla\cdot\Big(\mathbf J+\varepsilon_0\frac{\partial\mathbf E}{\partial t}\Big)=0\;\Rightarrow\;\nabla\times\mathbf B=\mu_0\Big(\mathbf J+\varepsilon_0\frac{\partial\mathbf E}{\partial t}\Big)\]</div>
+<p class="t" data-en="The extra \(\varepsilon_0\,\partial\mathbf E/\partial t\) is the displacement current density. It is not moving charge; it is the term that keeps “the total through the surface” independent of the surface.">多出來的 \(\varepsilon_0\,\partial\mathbf E/\partial t\) 就是位移電流密度 (displacement current density)。它不是電荷在移動，而是讓「穿過曲面的總量」不隨曲面改變的那一項。</p>
+
+<h2 class="t" data-en="② Ideal parallel plates: field by superposition">② 理想平行板：用疊加算電場</h2>
+<p class="t" data-en="Each sheet of charge \(\sigma\) produces \(\sigma/2\varepsilon_0\) on both sides, pointing away from + and toward −. The field \(E\) in the three regions (rightward positive):">每片面電荷 \(\sigma\) 在兩側各產生 \(\sigma/2\varepsilon_0\) 的場，方向背離 + 或指向 −。三個區域的 \(E\)（向右為正）：</p>
+<div class="scroll"><table>
+<tr><th></th><th class="t" data-en="Left outside">左外側</th><th class="t" data-en="Between plates">板間</th><th class="t" data-en="Right outside">右外側</th></tr>
+<tr><td>\(E\)</td><td>\(-\dfrac{\sigma_{\rm L}+\sigma_{\rm R}}{2\varepsilon_0}\)</td><td>\(\dfrac{\sigma_{\rm L}-\sigma_{\rm R}}{2\varepsilon_0}\)</td><td>\(\dfrac{\sigma_{\rm L}+\sigma_{\rm R}}{2\varepsilon_0}\)</td></tr>
+<tr><td class="t" data-en="① final">① 最後</td><td>0</td><td class="t" data-en="\(\sigma_0/\varepsilon_0\) (doubled)">\(\sigma_0/\varepsilon_0\)（加倍）</td><td>0</td></tr>
+<tr><td class="t" data-en="② any time">② 任何時刻</td><td>0</td><td>\(\sigma/\varepsilon_0\)</td><td>0</td></tr>
+</table></div>
+<p class="t" data-en="In ① the right outside field ends at 0: the left plate's field (→) and the right plate's (←) cancel, nothing pushes charge in the wire, and the current stops. Between the plates the two add.">① 的右外側最後是 0：左板的場（→）和右板的場（←）抵消，導線裡沒有推力，電流就停了。板間則是兩者同向相加。</p>
+</div>
+
+<div>
+<h2 class="t" data-en="③ The surprise in ①: the loop sees only I/2">③ ① 的意外：迴路只看到 I/2</h2>
+<p class="t" data-en="In ① only the right plate's charge changes, and its own field spreads to both sides, so <b>the field outside the plates changes too</b>. From the table, with \(dQ_{\rm R}/dt=-I\):">① 只有右板的電荷在變，而右板自己的場是向兩側擴散的，所以<b>板外的電場也在變</b>。代入上表，\(dQ_{\rm 右}/dt=-I\)：</p>
+<div class="eq">\[I_{d,\text{gap}}=+\tfrac{I}{2},\qquad I_{d,\text{right}}=-\tfrac{I}{2},\qquad I_{d,\text{left}}=+\tfrac{I}{2}\]</div>
+<p class="t" data-en="The flat surface sees \(I-I/2\), the gap bag sees \(I/2\), the big bag sees \(I/2\): all agree, so Stokes' theorem is fine. But the answer is \(\mu_0 I/2\), not \(\mu_0 I\): the reversed displacement current outside the right plate cancels half the field of the conduction current.">平面曲面看到 \(I-I/2\)，板間袋子看到 \(I/2\)，包住兩板的大袋子看到 \(I/2\)：三者一致，Stokes 定理沒有問題。但答案是 \(\mu_0 I/2\)，不是 \(\mu_0 I\)。右板外側反向的位移電流抵消了一半傳導電流的磁場。</p>
+<p class="t" data-en="This holds for ideal plates (loop as large as the plates). For a loop much smaller than the plates, hugging the wire, the \(I_d\) through it scales with the loop area and \(\oint\mathbf B\cdot d\mathbf l\to\mu_0 I\).">這是理想平行板（迴路與板一樣大）的結果。迴路遠小於板子、緊貼著導線時，穿過的 \(I_d\) 只與迴路面積成正比，\(\oint\mathbf B\cdot d\mathbf l\) 會趨近 \(\mu_0 I\)。</p>
+
+<h2 class="t" data-en="④ AC: displacement current only between the plates, always equal to I">④ AC：位移電流只在板間，且永遠等於 I</h2>
+<p class="t" data-en="The plates carry equal and opposite charge, \(\sigma_{\rm L}+\sigma_{\rm R}=0\), so the field outside is always 0 and all the changing field is between the plates:">兩板電荷大小相等、符號相反，\(\sigma_{\rm 左}+\sigma_{\rm 右}=0\)，所以板外的場恆為 0，變化的場全部集中在板間：</p>
+<div class="eq">\[I_{d,\text{gap}}=\varepsilon_0 A\frac{dE}{dt}=\frac{dQ}{dt}=I(t)=Q_0\,\omega\cos\omega t\]</div>
+<p class="t" data-en="Charge \(\propto\sin\omega t\), current \(\propto\cos\omega t\): the current leads by 90°. When the charge is maximal the current is 0; when the charge passes through zero, the current and displacement current are largest.">電荷 \(\propto\sin\omega t\)，電流 \(\propto\cos\omega t\)，電流領先 90°。電荷最多的瞬間電流是 0；電荷歸零、正要翻轉的瞬間，電流和位移電流最大。</p>
+
+<h2 class="t" data-en="⑤ Why the gap d does not matter">⑤ 板間距 d 為什麼不影響結果</h2>
+<p class="t" data-en="For ideal plates \(E=\sigma/\varepsilon_0\) is independent of \(d\), so \(I_d=\varepsilon_0A\,dE/dt\) is too. A larger \(d\) only spreads the changing field over a longer region. When \(d\) becomes comparable to the plate size, fringe fields matter and this ideal model fails; the page does not simulate that.">理想平行板的 \(E=\sigma/\varepsilon_0\) 跟 \(d\) 無關，所以 \(I_d=\varepsilon_0A\,dE/dt\) 也跟 \(d\) 無關。拉大 \(d\) 只是讓變化的電場分布在更長的空間裡。\(d\) 拉到跟板子尺寸差不多時，邊緣場 (fringe field) 會變得重要，這個理想模型就不再準確，網頁沒有模擬這部分。</p>
+</div>
+</div></div></div></section>
+
+<main class="wrap lab">
+ <section>
+  <div class="card">
+   <canvas id="cv" aria-label="capacitor side view with Ampère-loop surface"></canvas>
+   <p class="hint t" data-en="Drag left/right on the picture to move where the surface passes (its boundary is always the Ampère loop C on the right wire).">在圖上左右拖動：移動曲面穿過的位置（曲面邊界固定是右邊導線上的 Ampère 迴路 C）。</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+   <canvas id="pl" aria-label="current vs time"></canvas>
+   <div class="row"><button id="play" aria-pressed="true"></button><button id="rst" class="t" data-en="Restart from t = 0">從 t = 0 重來</button></div>
+   <div class="sl"><span class="t" data-en="Time t (s)">時間 t（s）</span><input id="tS" type="range" min="0" max="1000" value="0"><input id="tN" type="number" min="0" step="0.01" value="0"></div>
+  </div>
+ </section>
+
+ <aside>
+  <div class="card">
+   <div class="row"><span class="lbl t" data-en="Case">情境</span>
+    <span class="seg"><button id="m1" aria-pressed="true" class="t" data-en="① Induced charging">① 感應充電</button><button id="m2" aria-pressed="false" class="t" data-en="② AC drive">② AC 驅動</button></span></div>
+   <p class="hint" id="mDesc"></p>
+   <div class="row"><span class="lbl t" data-en="Surface">曲面</span><button data-s="flat" class="t" data-en="Flat">平面</button><button data-s="gap" class="t" data-en="Gap bag">板間袋子</button><button data-s="big" class="t" data-en="Around both">包住兩板</button></div>
+   <div class="sl"><span class="t" data-en="Gap d (× width)">板間距 d（× 寬）</span><input id="dS" type="range" min="0.06" max="0.3" step="0.01" value="0.14"><input id="dN" type="number" min="0.06" max="0.3" step="0.01" value="0.14"></div>
+   <div class="sl" id="tauBox"><span class="t" data-en="Time constant τ = RC (s)">時間常數 τ = RC（s）</span><input id="tauS" type="range" min="0.5" max="3" step="0.1" value="1.2"><input id="tauN" type="number" min="0.5" max="3" step="0.1" value="1.2"></div>
+   <div class="sl" id="fBox"><span class="t" data-en="Frequency f (Hz)">頻率 f（Hz）</span><input id="fS" type="range" min="0.1" max="1" step="0.1" value="0.3"><input id="fN" type="number" min="0.1" max="1" step="0.1" value="0.3"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+   <span><span class="t" data-en="Current surface: ">目前曲面：</span><b id="sName"></b></span>
+   <div class="big" id="vTot">0</div>
+   <span class="hint t" style="display:block;margin:2px 0 0" data-en="\(=\oint_C\mathbf B\cdot d\mathbf l/\mu_0=I_c+I_d\) (through the surface)">\(=\oint_C\mathbf B\cdot d\mathbf l/\mu_0=I_c+I_d\)（穿過曲面）</span>
+   <table class="tb">
+    <thead><tr><th class="t" data-en="Surface">曲面</th><th class="t" data-en="I<sub>c</sub> conduction">I<sub>c</sub> 傳導</th><th class="t" data-en="I<sub>d</sub> displacement">I<sub>d</sub> 位移</th><th class="t" data-en="Total">合計</th></tr></thead>
+    <tbody id="tb"></tbody>
+   </table>
+   <p class="hint t" data-en="All three surfaces share the same boundary C, so the totals must agree: that is the surface independence of Stokes' theorem. Units: ε₀ = 1, plate area A = 1, currents in Q₀/s.">三個曲面的邊界都是同一個迴路 C，所以合計一定相同；這就是 Stokes 定理的曲面無關。單位取 ε₀ = 1、板面積 A = 1，電流以 Q₀/秒 計。</p>
+  </div>
+ </aside>
+</main>
+
+<script>
+/* ---------- KaTeX：只在載入與切換語言時渲染（動態數字不含公式，避免每幀重排） ---------- */
+function tex(){ if(window.renderMathInElement) renderMathInElement(document.body,{
+ delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],
+ ignoredTags:['script','noscript','style','textarea','option','select'],throwOnError:false}); }
+
+/* ---------- 中英切換 ---------- */
+let lang='zh';
+const T=(zh,en)=>lang==='zh'?zh:en;
+document.querySelectorAll('.t').forEach(el=>{el.dataset.zh=el.innerHTML});
+function setLang(l){lang=l;document.documentElement.lang=l==='zh'?'zh-Hant':'en';
+ document.querySelectorAll('.t').forEach(el=>{el.innerHTML=l==='zh'?el.dataset.zh:el.dataset.en});
+ document.getElementById('langBtn').textContent=l==='zh'?'English':'中文';
+ tex(); if(window.__draw)window.__draw();}
+document.getElementById('langBtn').onclick=()=>setLang(lang==='zh'?'en':'zh');
+document.getElementById('dlBtn').onclick=()=>{
+ fetch(location.href).then(r=>r.text()).catch(()=>null).then(s=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([s||'<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'}));
+  a.download='q2_displacement_current.html';a.click();});};
+
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),pl=$('pl'),cx=cv.getContext('2d'),px=pl.getContext('2d');
+let mode=1,playing=true,t=0,dpr=1,W=600,H=330,W2=600,H2=220,surf={reg:'R',u:1},flow=0,last=0;
+const TAU=2*Math.PI;
+const tau=()=>+$('tauS').value,freq=()=>+$('fS').value,dF=()=>+$('dS').value;
+const Tdom=()=>mode===1?5*tau():2/freq();
+
+function pal(){
+ const th=document.documentElement.dataset.theme;
+ const dark=th==='dark'||(th!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ return dark?{bg:'#0e1b3a',grid:'#17284d',ink:'#e8edf8',mute:'#9eabc8',acc:'#ff4f8f',sec:'#3dcbcc',pos:'#ff6d61',neg:'#6aa5ff',plate:'#8a97b6',fill:'rgba(255,79,143,.10)'}
+ :{bg:'#ffffff',grid:'#eceff6',ink:'#0b1f4b',mute:'#52607e',acc:'#e0115f',sec:'#0b8a8c',pos:'#cf3328',neg:'#1d5ccc',plate:'#6b7896',fill:'rgba(224,17,95,.07)'};
+}
+
+/* ---- physics (ε₀ = A = Q₀ = 1, rightward positive) ---- */
+function state(tt){
+ let QL,QR,I,QLd,QRd;
+ if(mode===1){const e=Math.exp(-tt/tau());QL=1;QR=-(1-e);I=e/tau();QLd=0;QRd=-I}
+ else{const w=TAU*freq();QL=Math.sin(w*tt);QR=-QL;I=w*Math.cos(w*tt);QLd=I;QRd=-I}
+ return {QL,QR,I,
+  E:{L:-(QL+QR)/2,G:(QL-QR)/2,R:(QL+QR)/2},
+  Id:{L:-(QLd+QRd)/2,G:(QLd-QRd)/2,R:(QLd+QRd)/2},
+  Ic:{L:mode===2?I:0,G:0,R:I}};
+}
+const Imax=()=>mode===1?1/tau():TAU*freq();
+
+/* ---- geometry ---- */
+function geo(){
+ const c=W*.42,d=dF()*W,th=8,yc=H*.47,R=H*.27;
+ const xL=c-d/2,xR=c+d/2,xLoop=Math.min(W-56,xR+Math.max(70,W*.2));
+ return {c,d,th,yc,R,xL,xR,xLoop,reg:{L:[14,xL-th/2-6],G:[xL+th/2+5,xR-th/2-5],R:[xR+th/2+6,xLoop]}};
+}
+function xsOf(g){const [a,b]=g.reg[surf.reg];return a+(b-a)*surf.u}
+function setFromX(x,g){
+ const best=['L','G','R'].map(r=>{const [a,b]=g.reg[r],cx_=Math.max(a,Math.min(b,x));return {r,d:Math.abs(cx_-x),u:b>a?(cx_-a)/(b-a):.5}}).sort((p,q)=>p.d-q.d)[0];
+ surf={reg:best.r,u:best.u};
+}
+const sName=s=>s.reg==='R'?(s.u>.98?T('平面（只穿過導線）','Flat (through the wire only)'):T('袋子，穿過右外側與導線','Bag through right outside and wire')):s.reg==='G'?T('板間袋子','Gap bag'):T('包住兩板的大袋子','Bag around both plates');
+
+/* ---- sizing（高度由寬度算，不讀 canvas.height） ---- */
+function size(){
+ dpr=window.devicePixelRatio||1;
+ W=cv.clientWidth;H=Math.round(Math.max(300,Math.min(540,W*.56)));cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;
+ W2=pl.clientWidth;H2=Math.round(Math.max(190,Math.min(260,W2*.32)));pl.style.height=H2+'px';pl.width=W2*dpr;pl.height=H2*dpr;
+ draw();
+}
+
+function arrow(c,x0,y0,x1,y1,col,w,h,hollow){
+ c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;
+ const a=Math.atan2(y1-y0,x1-x0),bx=x1-h*.8*Math.cos(a),by=y1-h*.8*Math.sin(a);
+ c.beginPath();c.moveTo(x0,y0);c.lineTo(bx,by);c.stroke();
+ c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-h*Math.cos(a-.5),y1-h*Math.sin(a-.5));c.lineTo(x1-h*Math.cos(a+.5),y1-h*Math.sin(a+.5));c.closePath();
+ hollow?c.stroke():c.fill();
+}
+const f2=v=>(Math.abs(v)<5e-4?0:v).toFixed(2).replace('-','−');
+
+function drawScene(s){
+ const C=pal(),c=cx,g=geo();c.setTransform(dpr,0,0,dpr,0,0);
+ c.fillStyle=C.bg;c.fillRect(0,0,W,H);
+ const {xL,xR,yc,R,th,xLoop}=g,top=yc-R,bot=yc+R,im=Imax();
+ c.font='600 13px "Red Hat Text","Noto Sans TC",sans-serif';c.textAlign='center';
+ const regName={L:T('左外側','Left'),G:T('板間','Gap'),R:T('右外側','Right')};
+ for(const r of ['L','G','R']){const [a,b]=g.reg[r];c.fillStyle=C.mute;c.fillText(regName[r],(a+b)/2,top-34)}
+ c.strokeStyle=C.ink;c.lineWidth=3;c.beginPath();
+ c.moveTo(xR+th/2,yc);c.lineTo(W-30,yc);
+ if(mode===2){c.moveTo(30,yc);c.lineTo(xL-th/2,yc)}c.stroke();
+ c.lineWidth=2;c.fillStyle=C.mute;
+ if(mode===1){const x=W-30;c.beginPath();c.moveTo(x,yc);c.lineTo(x,yc+34);c.stroke();
+  c.beginPath();for(let i=0;i<3;i++){c.moveTo(x-12+i*4,yc+34+i*6);c.lineTo(x+12-i*4,yc+34+i*6)}c.stroke();
+  c.fillText(T('R → 接地','R → ground'),x-24,yc-12)}
+ else{for(const x of [30,W-30]){c.beginPath();c.arc(x,yc,13,0,TAU);c.fillStyle=C.bg;c.fill();c.stroke();c.fillStyle=C.ink;c.fillText('~',x,yc+5)}
+  c.fillStyle=C.mute;c.fillText(T('接 AC 電源','AC source'),60,yc-22)}
+ c.fillStyle=C.acc;const sp=22,off=((flow%sp)+sp)%sp;
+ const segs=[[xR+th/2+4,W-44]];if(mode===2)segs.push([44,xL-th/2-4]);
+ for(const [a,b] of segs)for(let x=a+off;x<b;x+=sp){c.beginPath();c.arc(x,yc,2.8,0,TAU);c.fill()}
+ c.fillStyle=C.plate;c.fillRect(xL-th/2,top,th,2*R);c.fillRect(xR-th/2,top,th,2*R);
+ const dots=(x,q,face)=>{const n=Math.round(Math.abs(q)*7);for(let i=0;i<n;i++){const y=top+(i+.5)*(2*R/7),xx=x+face*12;
+  c.fillStyle=q>0?C.pos:C.neg;c.beginPath();c.arc(xx,y,8,0,TAU);c.fill();c.strokeStyle='#fff';c.lineWidth=1.8;c.beginPath();c.moveTo(xx-4,y);c.lineTo(xx+4,y);if(q>0){c.moveTo(xx,y-4);c.lineTo(xx,y+4)}c.stroke()}};
+ dots(xL,s.QL,1);dots(xR,s.QR,-1);
+ for(const r of ['L','G','R']){const [a,b]=g.reg[r],E=s.E[r],w=Math.min(b-a,150)*.78,len=Math.abs(E)*w,mid=(a+b)/2;
+  if(len<3)continue;const dir=Math.sign(E);
+  for(const y of [top+R*.35,yc-R*.32,yc+R*.32,bot-R*.35]){if(r!=='G'&&Math.abs(y-yc)<8)continue;arrow(c,mid-dir*len/2,y,mid+dir*len/2,y,C.sec,2,7)}}
+ c.fillStyle=C.sec;c.fillText('E',(g.reg.G[0]+g.reg.G[1])/2,top+R*.35-10);
+ for(const r of ['L','G','R']){const [a,b]=g.reg[r],v=s.Id[r],mid=(a+b)/2,y=bot+40,w=Math.min(b-a,150)*.7,len=Math.abs(v)/im*w;
+  if(len>4)arrow(c,mid-Math.sign(v)*len/2,y,mid+Math.sign(v)*len/2,y,C.acc,2,8,true);
+  c.fillStyle=C.acc;c.fillText('I_d '+f2(v),mid,y+24)}
+ c.fillStyle=C.ink;c.fillText('I = '+f2(s.I),(xR+xLoop)/2+20,yc+22);
+ c.strokeStyle=C.acc;c.lineWidth=2.4;c.beginPath();c.ellipse(xLoop,yc,9,R,0,0,TAU);c.stroke();
+ c.fillStyle=C.acc;c.fillText('C',xLoop+18,top+8);
+ const xs=xsOf(g),m=16;c.setLineDash([7,5]);c.lineWidth=2;c.strokeStyle=C.acc;c.fillStyle=C.fill;c.beginPath();
+ if(surf.reg==='R'&&surf.u>.98){c.moveTo(xLoop,top);c.lineTo(xLoop,bot);c.stroke()}
+ else{c.moveTo(xLoop,top);c.lineTo(xLoop,top-m);c.lineTo(xs,top-m);c.lineTo(xs,bot+m);c.lineTo(xLoop,bot+m);c.lineTo(xLoop,bot);c.closePath();c.fill();
+  c.beginPath();c.moveTo(xLoop,top);c.lineTo(xLoop,top-m);c.lineTo(xs,top-m);c.lineTo(xs,bot+m);c.lineTo(xLoop,bot+m);c.lineTo(xLoop,bot);c.stroke()}
+ c.setLineDash([]);
+ c.fillStyle=C.acc;c.beginPath();c.arc(xs,yc-R*.65,7,0,TAU);c.fill();
+ c.fillStyle=C.bg;c.font='700 10px sans-serif';c.fillText('⇔',xs,yc-R*.65+3.5);
+ c.textAlign='start';
+}
+
+function drawPlot(){
+ const C=pal(),c=px;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=C.bg;c.fillRect(0,0,W2,H2);
+ const TT=Tdom(),im=Imax(),ml=44,mr=W2<520?12:120,mt=14,mb=30,iw=W2-ml-mr,ih=H2-mt-mb;
+ const lo=mode===1?-.65*im:-1.15*im,hi=1.15*im,X=v=>ml+v/TT*iw,Y=v=>mt+(hi-v)/(hi-lo)*ih;
+ c.strokeStyle=C.grid;c.lineWidth=1;c.font='12px "Red Hat Text","Noto Sans TC",sans-serif';c.fillStyle=C.mute;
+ for(const v of [lo,0,im,-im,im/2,-im/2]){if(v<lo||v>hi)continue;c.beginPath();c.moveTo(ml,Y(v));c.lineTo(ml+iw,Y(v));c.stroke();c.fillText(f2(v),4,Y(v)+4)}
+ c.strokeStyle=C.mute;c.beginPath();c.moveTo(ml,Y(0));c.lineTo(ml+iw,Y(0));c.stroke();
+ c.fillText('t →',ml+iw-24,H2-8);c.fillText('0',ml-2,H2-8);
+ const n=300,series=[
+  [T('I 傳導','I conduction'),st=>st.I,C.ink,2,[]],
+  [T('I_d 板間','I_d gap'),st=>st.Id.G,C.acc,2.4,[]],
+  [T('I_d 右外側','I_d right'),st=>st.Id.R,C.sec,2,[]],
+  [T('曲面合計','surface total'),st=>st.Ic[surf.reg]+st.Id[surf.reg],C.acc,1.6,[6,4]]];
+ const ends=[];
+ for(const [nm,f,col,w,dash] of series){c.setLineDash(dash);c.strokeStyle=col;c.lineWidth=w;c.beginPath();
+  for(let i=0;i<=n;i++){const tt=TT*i/n,v=f(state(tt));i?c.lineTo(X(tt),Y(v)):c.moveTo(X(tt),Y(v))}c.stroke();c.setLineDash([]);
+  ends.push([nm,Y(f(state(TT))),col])}
+ if(mr>60){ends.sort((a,b)=>a[1]-b[1]);for(let i=1;i<ends.length;i++)if(ends[i][1]-ends[i-1][1]<15)ends[i][1]=ends[i-1][1]+15;
+  for(const [nm,y,col] of ends){c.fillStyle=col;c.fillText(nm,ml+iw+8,y+4)}}
+ const xt=X(t);c.strokeStyle=C.ink;c.lineWidth=1;c.beginPath();c.moveTo(xt,mt);c.lineTo(xt,mt+ih);c.stroke();
+}
+
+function table(s){
+ const rows=[['flat',T('平面','Flat'),'R'],['gap',T('板間袋子','Gap bag'),'G'],['big',T('包住兩板','Around both'),'L']];
+ const cur=surf.reg==='R'&&surf.u>.98?'flat':surf.reg==='G'?'gap':surf.reg==='L'?'big':'';
+ $('tb').innerHTML=rows.map(([k,nm,r])=>`<tr class="${k===cur?'on':''}"><td>${nm}</td><td>${f2(s.Ic[r])}</td><td>${f2(s.Id[r])}</td><td>${f2(s.Ic[r]+s.Id[r])}</td></tr>`).join('');
+ $('vTot').textContent=f2(s.Ic[surf.reg]+s.Id[surf.reg]);
+ $('sName').textContent=sName(surf);
+}
+
+function draw(){
+ if(!W)return;const s=state(t);drawScene(s);drawPlot();table(s);
+ $('tS').value=Math.round(t/Tdom()*1000);
+ if(document.activeElement!==$('tN')){$('tN').value=t.toFixed(2);}
+ $('tN').max=Tdom().toFixed(2);
+ $('m1').setAttribute('aria-pressed',mode===1);$('m2').setAttribute('aria-pressed',mode===2);
+ $('tauBox').style.display=mode===1?'grid':'none';$('fBox').style.display=mode===2?'grid':'none';
+ $('play').textContent=playing?T('暫停','Pause'):T('播放','Play');
+ $('mDesc').textContent=mode===1?T('左板固定 +Q₀（孤立），右板經 R 接地。電子被吸進右板，右板累積 −Q，電流指數衰減到 0。','Left plate fixed at +Q₀ (isolated), right plate grounded through R. Electrons are pulled onto the right plate, which builds up −Q; the current decays exponentially to 0.')
+  :T('兩板接交流電源，Q左 = Q₀ sin ωt，Q右 = −Q左。電流領先電荷 90°。','Both plates on an AC source, Q_L = Q₀ sin ωt, Q_R = −Q_L. The current leads the charge by 90°.');
+}
+window.__draw=draw;
+
+/* ---- loop ---- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce){playing=false}
+function tick(ts){
+ const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
+ if(playing){t+=dt;if(t>Tdom())t=mode===1?0:t%Tdom();flow+=state(t).I/Imax()*dt*90;draw()}
+ requestAnimationFrame(tick);
+}
+
+/* ---- events ---- */
+let dragging=false;
+const toX=e=>e.clientX-cv.getBoundingClientRect().left;
+cv.addEventListener('pointerdown',e=>{dragging=true;cv.setPointerCapture(e.pointerId);setFromX(toX(e),geo());draw()});
+cv.addEventListener('pointermove',e=>{if(dragging){setFromX(toX(e),geo());draw()}});
+cv.addEventListener('pointerup',()=>dragging=false);cv.addEventListener('pointercancel',()=>dragging=false);
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;surf=k==='flat'?{reg:'R',u:1}:k==='gap'?{reg:'G',u:.5}:{reg:'L',u:.45};draw()});
+$('m1').onclick=()=>{mode=1;t=0;draw()};
+$('m2').onclick=()=>{mode=2;t=0;draw()};
+$('play').onclick=()=>{playing=!playing;$('play').setAttribute('aria-pressed',playing);draw()};
+$('rst').onclick=()=>{t=0;draw()};
+$('tS').addEventListener('input',e=>{t=e.target.value/1000*Tdom();draw()});
+$('tN').addEventListener('change',e=>{t=Math.max(0,Math.min(Tdom(),+e.target.value||0));playing=false;draw()});
+function link(s,n){const S=$(s),N=$(n);
+ S.addEventListener('input',()=>{N.value=S.value;if(t>Tdom())t=0;draw()});
+ N.addEventListener('change',()=>{const v=Math.min(+N.max,Math.max(+N.min,+N.value||+N.min));N.value=v;S.value=v;if(t>Tdom())t=0;draw()});}
+link('dS','dN');link('tauS','tauN');link('fS','fN');
+
+const ro=new ResizeObserver(size);ro.observe(cv);ro.observe(pl);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+size();requestAnimationFrame(tick);
+}
+tex();
+</script>
+</body>
+</html>
