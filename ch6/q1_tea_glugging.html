@@ -293,11 +293,11 @@ tex(); drawAll();
     const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = +cv.dataset.h; cv.width = W*dpr; cv.height = H*dpr; cv.style.height = H + 'px';
     const c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
     qHist.push([t, Q]); while (qHist.length && qHist[0][0] < t - 0.6) qHist.shift(); if (qHist.length && qHist[qHist.length-1][0] < qHist[0][0]) qHist.length = 0;
-    const sc = Math.min((H-60)/(Htank+0.02+0.03+0.1), (W*0.42)/(2*RT)), tw = 2*RT*sc, x0 = W*0.12, bot = H - 30 - 0.12*sc, top = bot - Htank*sc;
+    const sc = Math.min((H-60)/(Htank+0.02+0.03+0.1), (W*0.42)/(2*RT)), tw = 2*RT*sc, x0 = Math.max(20, W/2 - (2*RT*Math.min((H-60)/(Htank+0.15), (W*0.42)/(2*RT)) + 230)/2), bot = H - 30 - 0.12*sc, top = bot - Htank*sc;
     const Y = yw => bot - (yw - y0)*sc, X = xw => x0 + (xw + RT)*sc;
     /* air: color = pressure drop */
     const H0 = rho*g*P.h, fr = Math.max(0, Math.min(1, p/H0));
-    const mix = (a, b, u) => a.map((v, i) => Math.round(v + (b[i]-v)*u)), lo = [219,234,254], hi = [76,29,149], col = mix(lo, hi, fr);
+    const mix = (a, b, u) => a.map((v, i) => Math.round(v + (b[i]-v)*u)), lo = [238,243,248], hi = [150,172,200], col = mix(lo, hi, fr);
     c.fillStyle = `rgb(${col})`; c.fillRect(x0, top, tw, Y(surf) - top);
     /* tea */
     const teaG = c.createLinearGradient(0, Y(surf), 0, bot); teaG.addColorStop(0, '#f2c14e'); teaG.addColorStop(1, '#d99a1e');
@@ -324,7 +324,7 @@ tex(); drawAll();
     /* stand */
     c.fillStyle = '#6b5440'; c.fillRect(x0 - 10, bot + 3, tw + 20, H - 12 - bot - 3);
     /* pressure legend */
-    const lx = W - 70, ly0 = 30, lh2 = H - 90, gr = c.createLinearGradient(0, ly0, 0, ly0 + lh2); gr.addColorStop(0, `rgb(${hi})`); gr.addColorStop(1, `rgb(${lo})`);
+    const lx = Math.min(W - 70, x0 + tw + 190), ly0 = 30, lh2 = H - 90, gr = c.createLinearGradient(0, ly0, 0, ly0 + lh2); gr.addColorStop(0, `rgb(${hi})`); gr.addColorStop(1, `rgb(${lo})`);
     c.fillStyle = gr; c.fillRect(lx, ly0, 16, lh2); c.strokeStyle = css('--muted'); c.lineWidth = 1; c.strokeRect(lx, ly0, 16, lh2);
     c.fillStyle = css('--ink'); c.font = '12px sans-serif'; c.fillText('p₀', lx + 20, ly0 + lh2); c.fillText('p₀ − ρgh', lx - 10, ly0 - 8);
     const my = ly0 + lh2*(1 - fr); c.beginPath(); c.moveTo(lx - 8, my); c.lineTo(lx, my); c.lineTo(lx - 8, my - 5); c.closePath(); c.fill();
@@ -345,7 +345,7 @@ tex(); drawAll();
     tea.scale.y = tapY + h; tea.position.y = y0 + (tapY + h)/2;
     air.scale.y = Math.max(0.001, Htank - tapY - h); air.position.y = y0 + tapY + h + air.scale.y/2;
     bottom.position.y = y0 - 0.005; lid.position.y = y0 + Htank + 0.0075;
-    { const fr = Math.max(0, Math.min(1, p/(rho*g*P.h))); air.material.color.setRGB((219+(76-219)*fr)/255, (234+(29-234)*fr)/255, (254+(149-254)*fr)/255); }
+    { const fr = Math.max(0, Math.min(1, p/(rho*g*P.h))); air.material.color.setRGB((238+(150-238)*fr)/255, (243+(172-243)*fr)/255, (248+(200-248)*fr)/255); }
     vent.visible = P.G > 0; vent.position.set(0.05, y0 + Htank + 0.012, 0);
     const ty = y0 + tapY; spout.position.set(RT + 0.025, ty, 0); knob.position.set(RT + 0.035, ty + 0.022, 0);
     /* emit droplets: one droplet ≈ 0.15 mL */
