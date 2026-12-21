@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<!-- 作者：Claude Opus 5.5（應數 AI 作業 小考六 Ch7 Q2，使用者的紅茶罐題材），20261221 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紅茶罐（二）：蓋子關著，為什麼忽大忽小？</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1f2328;--muted:#5b6170;--line:#d9d7d0;--a:#2563c9;--b:#d9731a;--c:#1a9b6c;--d:#c23a6b;--tea:#b5651d;--grid:#ecebe6;--accent-bg:#eef3fb}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16181d;--card:#1f2229;--ink:#e7e9ee;--muted:#a2a8b5;--line:#343844;--a:#6ea2ff;--b:#ffa04d;--c:#45d19c;--d:#ff6f9f;--tea:#e0924a;--grid:#2a2e37;--accent-bg:#1c2738}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Segoe UI",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:1150px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.6rem;margin:.3em 0} h2{font-size:1.25rem;margin:.2em 0 .6em} h3{font-size:1.05rem;margin:1em 0 .4em}
+.tag{color:var(--muted);font-size:.9rem}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button{cursor:pointer} button:hover{border-color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;min-width:0;overflow-wrap:anywhere}
+.eq{background:var(--accent-bg);padding:4px 14px;border-radius:8px;margin:8px 0;overflow-x:auto}
+.muted{color:var(--muted)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;margin:10px 0}
+.ctrl label{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;gap:8px;align-items:center} .row input[type=range]{flex:1;min-width:0} .row input[type=number]{width:86px}
+label.chk{flex-direction:row!important;align-items:center;gap:8px}
+.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.plot{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.plot .cap{font-size:.9rem;color:var(--muted);margin:4px 2px 0}
+canvas{width:100%;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.stat{background:var(--accent-bg);border-radius:8px;padding:8px 12px;overflow-x:auto}
+.stat b{font-size:1.15rem}
+table.m{border-collapse:collapse;width:100%;font-size:.95rem;margin-top:8px}
+table.m th,table.m td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.scroll{overflow-x:auto}
+.katex{font-size:1.05em;position:relative}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="tag t" data-en="Applied Math AI Homework | Quiz 6 range Arfken Ch7.1–7.3 | Q2">應用數學 AI 作業｜小考六範圍 Arfken Ch7.1–7.3｜Q2</div>
+  <h1 class="t" data-en="Tea dispenser (II): lid closed, why does the flow surge and slacken?">紅茶罐（二）：蓋子關著，為什麼忽大忽小？</h1></div>
+  <div class="btns"><button id="langBtn">English</button><button id="dlBtn" class="t" data-en="Download HTML">下載 HTML</button></div>
+</header>
+
+<section class="card">
+  <h2 class="t" data-en="Problem">題目</h2>
+  <p class="t" data-en="Same dispenser as Q1, but now the lid is <b>closed</b>. When the tap is opened, tea flows out, the trapped air above expands and its pressure drops; the flow then surges and slackens. Model the air as a spring and the tea in the spout as a mass, derive the second-order ODE for the flow rate \(Q(t)\), and use its characteristic roots to explain when the flow oscillates and why a small vent hole makes it steady.">跟 Q1 同一個紅茶罐，但蓋子<b>關著</b>。打開龍頭後茶流出，上方封住的空氣膨脹、氣壓下降，接著出茶的速度就忽大忽小。把空氣看成彈簧、龍頭裡的茶看成質量，推導流量 \(Q(t)\) 的二階 ODE，並用特徵根說明什麼時候會振盪，以及為什麼開一個小通氣孔就會變平穩。</p>
+</section>
+
+<section class="card">
+  <h2 class="t" data-en="Physical Principles">物理原理解析</h2>
+  <h3 class="t" data-en="① Two first-order equations">① 兩條一階方程式</h3>
+  <p class="t" data-en="Let \(p\) be how far the air pressure has dropped below atmospheric, and \(Q\) the outflow. <b>Air as a spring</b>: isothermal \(p_{\rm air}V=\)const, so when \(Q\,dt\) of tea leaves, \(dp=(p_0/V)Q\,dt\); a vent of conductance \(G\) lets air leak back in. <b>Tea in the spout as a mass</b>: a spout of length \(\ell\) and area \(a\) has inertance \(L=\rho\ell/a\); it is pushed by the head \(\rho gh\), held back by \(p\), and loses \(\tfrac12\rho v^2\) at the exit.">令 \(p\) 為罐內氣壓比大氣壓低了多少，\(Q\) 為流量。<b>空氣 = 彈簧</b>：等溫 \(p_{\rm air}V=\)常數，流出 \(Q\,dt\) 的茶，\(dp=(p_0/V)Q\,dt\)；通氣孔（導率 \(G\)）讓空氣漏回來。<b>龍頭裡的茶 = 質量</b>：長 \(\ell\)、截面 \(a\) 的出口，慣性 \(L=\rho\ell/a\)；水位 \(\rho gh\) 推它，\(p\) 拉住它，出口還損失 \(\tfrac12\rho v^2\)。</p>
+  <div class="eq">\[L\dot Q=\rho gh-p-\beta Q|Q|,\qquad \dot p=\frac{p_0}{V}Q-Gp,\qquad \beta=\frac{\rho}{2C_d^2a^2}\]</div>
+  <h3 class="t" data-en="② Linearize at the equilibrium → second-order ODE (§7.3)">② 在平衡點線性化 → 二階常係數 ODE（§7.3）</h3>
+  <p class="t" data-en="At equilibrium \(\dot Q=\dot p=0\). Write \(Q=Q^*+q\); the exit loss linearizes to an effective resistance \(R=2\beta Q^*\). Eliminating \(p\):">平衡時 \(\dot Q=\dot p=0\)。令 \(Q=Q^*+q\)，出口損失線性化成等效阻力 \(R=2\beta Q^*\)。消去 \(p\) 得到：</p>
+  <div class="eq">\[L\ddot q+(R+GL)\,\dot q+\Big(\frac{p_0}{V}+GR\Big)q=0\;\Rightarrow\;L\lambda^2+(R+GL)\lambda+\Big(\frac{p_0}{V}+GR\Big)=0\]</div>
+  <p class="t" data-en="This is a damped oscillator with constant coefficients. Try \(q=e^{\lambda t}\): the characteristic roots decide everything. It is the same as \(\det(J-\lambda I)=0\) for the first-order system \(\dot{\mathbf x}=J\mathbf x\) of Ch6.">這就是常係數阻尼振子。代 \(q=e^{\lambda t}\)，特徵根決定一切。它跟第六章一階系統 \(\dot{\mathbf x}=J\mathbf x\) 的 \(\det(J-\lambda I)=0\) 是同一條方程式。</p>
+  <div class="scroll"><table class="m">
+    <tr><th class="t" data-en="Discriminant">判別式</th><th class="t" data-en="Roots">特徵根</th><th class="t" data-en="Flow">流量</th></tr>
+    <tr><td>\((R+GL)^2\gt 4L(p_0/V+GR)\)</td><td class="t" data-en="two negative reals">兩個負實根</td><td class="t" data-en="overdamped: smooth">過阻尼：平穩</td></tr>
+    <tr><td>\(=\)</td><td class="t" data-en="double root">重根</td><td class="t" data-en="critically damped">臨界阻尼</td></tr>
+    <tr><td>\(\lt\)</td><td>\(-\gamma\pm i\omega_d\)</td><td class="t" data-en="underdamped: surges and slackens">欠阻尼：<b>忽大忽小</b></td></tr>
+  </table></div>
+  <h3 class="t" data-en="③ Why closed oscillates and vented does not">③ 為什麼密封會振盪、開孔就不會</h3>
+  <p class="t" data-en="<b>Sealed (\(G=0\))</b>: the only equilibrium is \(Q^*=0\), \(p^*=\rho gh\): the trapped air holds the tea up and the flow stops. Then \(R=2\beta Q^*=0\): the linear damping vanishes, the roots are \(\pm i\omega_0\) with \(\omega_0=\sqrt{p_0/(VL)}\), the same as a Helmholtz resonator. As the flow dies out, the pressure left at the outlet, \(\rho gh-p\), falls below the surface-tension barrier \(4\sigma/d\) that keeps the spout full; air then breaks in as a bubble, \(p\) jumps down by \(p_0V_b/V\), and the tea is pushed out again. Each bubble kicks an almost undamped oscillator, so the flow rings at \(\omega_0\) and then the next bubble comes: this is the glug, and why the flow surges and slackens. <b>Vented (\(G\gt0\))</b>: air leaks in, so \(Q^*\gt0\) and \(R=2\beta Q^*\) is large, usually large enough to make the system overdamped: the flow is steady.">
+  <b>密封（\(G=0\)）</b>：唯一的平衡是 \(Q^*=0\)、\(p^*=\rho gh\)，封住的空氣把茶撐住，流量停止。這時 \(R=2\beta Q^*=0\)，線性阻尼消失，特徵根是 \(\pm i\omega_0\)，\(\omega_0=\sqrt{p_0/(VL)}\)，和 Helmholtz 共鳴器同一個公式。流量快停時，出口剩下的壓力 \(\rho gh-p\) 撐不過讓龍頭保持充滿的表面張力門檻 \(4\sigma/d\)，空氣就鑽進來變成氣泡，\(p\) 突然下降 \(p_0V_b/V\)，茶又被推出去。每顆氣泡都踢一下這個幾乎沒有阻尼的振子，流量以 \(\omega_0\) 來回擺盪，接著下一顆氣泡又來：這就是「咕嚕」，也就是忽大忽小的原因。<b>開孔（\(G\gt0\)）</b>：空氣漏進來，\(Q^*\gt0\)，\(R=2\beta Q^*\) 很大，通常大到過阻尼，流量就平穩了。</p>
+  <p class="t" data-en="As the dispenser empties, \(V\) grows and \(\omega_0\propto1/\sqrt V\) drops: the glugging gets slower near the end. You can check this on your own dispenser.">茶越少，\(V\) 越大，\(\omega_0\propto1/\sqrt V\) 越小，所以快倒完時忽大忽小會變慢。這可以拿你家的紅茶罐驗證。</p>
+</section>
+
+<section class="card">
+  <h2 class="t" data-en="Interactive: parameters">互動：參數</h2>
+  <div class="ctrl">
+    <label><span class="t" data-en="Air volume above tea \(V\) (L)">茶面上方空氣體積 \(V\)（L）</span><div class="row"><input type="range" id="V" min="0.3" max="10" step="0.1" value="3"><input type="number" id="VN" min="0.3" max="10" step="0.1" value="3"></div></label>
+    <label><span class="t" data-en="Tea level above tap \(h\) (cm)">茶面距龍頭 \(h\)（cm）</span><div class="row"><input type="range" id="h" min="2" max="40" step="0.5" value="25"><input type="number" id="hN" min="2" max="40" step="0.5" value="25"></div></label>
+    <label><span class="t" data-en="Spout length \(\ell\) (cm)">龍頭長度 \(\ell\)（cm）</span><div class="row"><input type="range" id="l" min="1" max="20" step="0.5" value="6"><input type="number" id="lN" min="1" max="20" step="0.5" value="6"></div></label>
+    <label><span class="t" data-en="Spout diameter \(d\) (mm)">龍頭口徑 \(d\)（mm）</span><div class="row"><input type="range" id="d" min="3" max="20" step="0.5" value="8"><input type="number" id="dN" min="3" max="20" step="0.5" value="8"></div></label>
+    <label><span class="t" data-en="Vent conductance \(G\) (s⁻¹)">通氣孔導率 \(G\)（s⁻¹）</span><div class="row"><input type="range" id="G" min="0" max="5" step="0.05" value="0"><input type="number" id="GN" min="0" max="5" step="0.05" value="0"></div></label>
+    <label><span class="t" data-en="Simulated time (s)">模擬時間（s）</span><div class="row"><input type="range" id="Ts" min="2" max="30" step="1" value="10"><input type="number" id="TsN" min="2" max="30" step="1" value="10"></div></label>
+    <label><span class="t" data-en="Bubble diameter (mm)">氣泡直徑（mm）</span><div class="row"><input type="range" id="db" min="4" max="25" step="0.5" value="20"><input type="number" id="dbN" min="4" max="25" step="0.5" value="20"></div></label>
+    <label class="chk"><input type="checkbox" id="bub" checked><span class="t" data-en="Bubble mode (air gulped in through the spout)">氣泡模式（空氣從出口吞進罐內）</span></label>
+  </div>
+  <div class="btns">
+    <button data-pre="0" class="t" data-en="Sealed lid">蓋子密封</button>
+    <button data-pre="1" class="t" data-en="Small vent">小通氣孔</button>
+    <button data-pre="2" class="t" data-en="Nearly empty (large V)">快倒完（V 很大）</button>
+  </div>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section class="card">
+  <div class="plots">
+    <div class="plot"><canvas id="cQ" height="300"></canvas><p class="cap t" data-en="Flow Q(t) from the full nonlinear ODE (RK4). Ticks on top mark gulped bubbles. Dashed: open-lid Torricelli flow for comparison.">完整非線性 ODE（RK4）的流量 Q(t)。上緣刻度是吞進氣泡的時刻。虛線：蓋子打開時的 Torricelli 流量，作對照。</p></div>
+    <div class="plot"><canvas id="cP" height="300"></canvas><p class="cap t" data-en="Pressure drop p(t). Dashed line: ρgh, the value that would hold the tea up; dotted line: ρgh − 4σ/d, the bubble threshold.">氣壓降 p(t)。虛線：ρgh，剛好撐住茶的壓力；點線：ρgh − 4σ/d，氣泡門檻。</p></div>
+    <div class="plot"><canvas id="cPh" height="320"></canvas><p class="cap t" data-en="Phase plane (Q, p). Spiral = complex roots (oscillation); straight approach = real roots. The dot is the equilibrium.">相平面 (Q, p)。螺旋 = 複數根（振盪）；直直收斂 = 實數根。圓點是平衡點。</p></div>
+    <div class="plot"><canvas id="cL" height="320"></canvas><p class="cap t" data-en="Characteristic roots λ in the complex plane. The curve traces the roots as the vent G goes from 0 to 5 s⁻¹; the filled dots are the current setting.">特徵根 λ 在複數平面上的位置。曲線是通氣孔 G 從 0 掃到 5 s⁻¹ 時根的軌跡；實心點是目前設定。</p></div>
+  </div>
+</section>
+</div>
+
+<script>
+function tex(){ if (window.renderMathInElement) renderMathInElement(document.body, {
+  delimiters:[{left:'\\[', right:'\\]', display:true}, {left:'\\(', right:'\\)', display:false}],
+  ignoredTags:['script','noscript','style','textarea','option','select'], throwOnError:false}); }
+let lang = 'zh';
+const T = (zh, en) => lang === 'zh' ? zh : en;
+document.querySelectorAll('.t').forEach(el => { el.dataset.zh = el.innerHTML; });
+function setLang(l){ lang = l; document.documentElement.lang = l === 'zh' ? 'zh-Hant' : 'en';
+  document.querySelectorAll('.t').forEach(el => { el.innerHTML = l === 'zh' ? el.dataset.zh : el.dataset.en; });
+  document.getElementById('langBtn').textContent = l === 'zh' ? 'English' : '中文';
+  tex(); drawAll(); }
+document.getElementById('langBtn').onclick = () => setLang(lang === 'zh' ? 'en' : 'zh');
+document.getElementById('dlBtn').onclick = () => {
+  fetch(location.href).then(r => r.text()).catch(() => null).then(src => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([src || '<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'}));
+    a.download = 'q2_tea_glugging.html'; a.click(); }); };
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function setup(cv){
+  if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.dataset.h;
+  cv.width = w*dpr; cv.height = h*dpr; cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  return {ctx, w, h}; }
+const $ = id => document.getElementById(id), val = id => +$(id).value;
+function link(r, n, cb){ const R = $(r), N = $(n);
+  R.oninput = () => { N.value = R.value; cb(); };
+  N.onchange = () => { const v = Math.min(+N.max, Math.max(+N.min, +N.value || 0)); N.value = v; R.value = v; cb(); }; }
+function setv(id, v){ $(id).value = v; $(id+'N').value = v; }
+const f = (v, d=2) => (Math.abs(v) < 1e-9 ? 0 : v).toFixed(d).replace('-', '−');
+
+const rho = 1000, g = 9.81, p0 = 101325, sigma = 0.07, Cd = 0.62, Atank = Math.PI*0.22*0.22/4;
+function params(){
+  const V = val('V')/1000, h = val('h')/100, l = val('l')/100, d = val('d')/1000, G = val('G'), a = Math.PI*d*d/4;
+  const L = rho*l/a, beta = rho/(2*Cd*Cd*a*a), pc = 4*sigma/d, Vb = Math.PI*Math.pow(val('db')/1000,3)/6;
+  return {V, h, l, d, G, a, L, beta, pc, Vb}; }
+function equil(P, G){
+  const H = rho*g*P.h; if (G <= 0) return {Q: 0, p: H};
+  const k = P.V/p0*G, b = 1/k, Q = (-b + Math.sqrt(b*b + 4*P.beta*H))/(2*P.beta); return {Q, p: Q/k}; }
+function roots(P, G){
+  const e = equil(P, G), R = 2*P.beta*e.Q, A = P.L, B = R + G*P.L, C = p0/P.V + G*R, disc = B*B - 4*A*C;
+  return disc >= 0 ? {re:[(-B+Math.sqrt(disc))/(2*A), (-B-Math.sqrt(disc))/(2*A)], im:[0,0], disc, R, e} : {re:[-B/(2*A), -B/(2*A)], im:[Math.sqrt(-disc)/(2*A), -Math.sqrt(-disc)/(2*A)], disc, R, e}; }
+function simulate(P){
+  const Ts = val('Ts'), dt = 2e-4, n = Math.round(Ts/dt), bub = $('bub').checked, out = [], bubbles = [];
+  let Q = 0, p = 0, V = P.V, h = P.h;
+  const fQ = (Q, p, h) => (rho*g*h - p - P.beta*Q*Math.abs(Q))/P.L, fp = (Q, p, V) => p0/V*Q - P.G*p;
+  for (let i = 0; i <= n; i++){
+    if (i % 25 === 0) out.push([i*dt, Q, p, h]);
+    const k1Q = fQ(Q,p,h), k1p = fp(Q,p,V), k2Q = fQ(Q+.5*dt*k1Q, p+.5*dt*k1p, h), k2p = fp(Q+.5*dt*k1Q, p+.5*dt*k1p, V),
+      k3Q = fQ(Q+.5*dt*k2Q, p+.5*dt*k2p, h), k3p = fp(Q+.5*dt*k2Q, p+.5*dt*k2p, V), k4Q = fQ(Q+dt*k3Q, p+dt*k3p, h), k4p = fp(Q+dt*k3Q, p+dt*k3p, V);
+    Q += dt*(k1Q+2*k2Q+2*k3Q+k4Q)/6; p += dt*(k1p+2*k2p+2*k3p+k4p)/6;
+    V += Q*dt; h = Math.max(0.001, h - Q*dt/Atank);
+    if (bub){ if (Q < 0) Q = 0; if (rho*g*h - p < P.pc){ p -= p0*P.Vb/V; V += P.Vb; bubbles.push(i*dt); } }
+  }
+  return {out, bubbles}; }
+
+function frame(c, ml, mt, iw, ih, x0, x1, y0, y1, xl, yl){
+  c.strokeStyle = css('--grid'); c.fillStyle = css('--muted'); c.font = '12px sans-serif'; c.lineWidth = 1;
+  for (let i = 0; i <= 5; i++){ const x = ml + i/5*iw, v = x0 + (x1-x0)*i/5; c.beginPath(); c.moveTo(x, mt); c.lineTo(x, mt+ih); c.stroke(); c.fillText(+v.toPrecision(3), x-10, mt+ih+14); }
+  for (let j = 0; j <= 4; j++){ const y = mt + ih - j/4*ih, v = y0 + (y1-y0)*j/4; c.beginPath(); c.moveTo(ml, y); c.lineTo(ml+iw, y); c.stroke(); c.fillText(+v.toPrecision(3), 2, y+4); }
+  c.fillText(xl, ml+iw-70, mt+ih+28); c.save(); c.translate(12, mt+ih/2+30); c.rotate(-Math.PI/2); c.fillText(yl, 0, 0); c.restore(); }
+function lineplot(c, pts, X, Y, col, w, dash=[]){ c.setLineDash(dash); c.strokeStyle = col; c.lineWidth = w; c.beginPath(); pts.forEach(([x,y], i) => i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y))); c.stroke(); c.setLineDash([]); }
+
+function drawAll(){
+  const P = params(), S = simulate(P), r = roots(P, P.G), Ts = val('Ts'), H = rho*g*P.h;
+  const Qopen = Cd*P.a*Math.sqrt(2*g*P.h)*1e6;
+  /* Q(t) */
+  { const {ctx:c, w, h} = setup($('cQ')), ml = 50, mt = 14, iw = w-ml-14, ih = h-mt-40;
+    let qm = Qopen*1.1, qn = 0; S.out.forEach(o => { qm = Math.max(qm, o[1]*1e6); qn = Math.min(qn, o[1]*1e6); }); qm *= 1.05; qn *= 1.05;
+    frame(c, ml, mt, iw, ih, 0, Ts, qn, qm, 't (s)', 'Q (mL/s)');
+    const X = t => ml + t/Ts*iw, Y = v => mt + ih - (v-qn)/(qm-qn)*ih;
+    lineplot(c, [[0,Qopen],[Ts,Qopen]], X, Y, css('--c'), 1.5, [6,4]);
+    lineplot(c, S.out.map(o => [o[0], o[1]*1e6]), X, Y, css('--tea'), 2);
+    c.strokeStyle = css('--a'); c.lineWidth = 1; S.bubbles.forEach(t => { c.beginPath(); c.moveTo(X(t), mt); c.lineTo(X(t), mt+8); c.stroke(); }); }
+  /* p(t) */
+  { const {ctx:c, w, h} = setup($('cP')), ml = 50, mt = 14, iw = w-ml-14, ih = h-mt-40;
+    let pm = H*1.1; S.out.forEach(o => pm = Math.max(pm, o[2]*1.05)); let pn = 0; S.out.forEach(o => pn = Math.min(pn, o[2]));
+    frame(c, ml, mt, iw, ih, 0, Ts, pn, pm, 't (s)', 'p (Pa)');
+    const X = t => ml + t/Ts*iw, Y = v => mt + ih - (v-pn)/(pm-pn)*ih;
+    lineplot(c, [[0,H],[Ts,H]], X, Y, css('--muted'), 1.5, [6,4]);
+    if ($('bub').checked) lineplot(c, [[0,H-P.pc],[Ts,H-P.pc]], X, Y, css('--a'), 1.2, [2,3]);
+    lineplot(c, S.out.map(o => [o[0], o[2]]), X, Y, css('--d'), 2); }
+  /* phase plane */
+  { const {ctx:c, w, h} = setup($('cPh')), ml = 50, mt = 14, iw = w-ml-14, ih = h-mt-40;
+    let qm = 1, pm = (H+P.pc)*1.1, qn = 0, pn = 0; S.out.forEach(o => { qm = Math.max(qm, o[1]*1e6); qn = Math.min(qn, o[1]*1e6); pm = Math.max(pm, o[2]); pn = Math.min(pn, o[2]); });
+    frame(c, ml, mt, iw, ih, qn, qm*1.05, pn, pm*1.05, 'Q (mL/s)', 'p (Pa)');
+    const X = v => ml + (v-qn)/(qm*1.05-qn)*iw, Y = v => mt + ih - (v-pn)/(pm*1.05-pn)*ih;
+    lineplot(c, S.out.map(o => [o[1]*1e6, o[2]]), X, Y, css('--a'), 1.6);
+    c.fillStyle = css('--d'); c.beginPath(); c.arc(X(r.e.Q*1e6), Y(r.e.p), 6, 0, 2*Math.PI); c.fill(); }
+  /* roots */
+  { const {ctx:c, w, h} = setup($('cL')), ml = 50, mt = 14, iw = w-ml-14, ih = h-mt-40, loc = [];
+    for (let i = 0; i <= 200; i++){ const G = 5*i/200, rr = roots(P, G); loc.push(rr); }
+    let xm = 1, ym = 1; loc.concat([r]).forEach(rr => { xm = Math.max(xm, -Math.min(...rr.re)); ym = Math.max(ym, Math.abs(rr.im[0])); });
+    xm = Math.min(xm*1.1, 400); ym *= 1.25;
+    frame(c, ml, mt, iw, ih, -xm, xm*0.15, -ym, ym, 'Re λ (s⁻¹)', 'Im λ (s⁻¹)');
+    const X = v => ml + (v+xm)/(xm*1.15)*iw, Y = v => mt + ih - (v+ym)/(2*ym)*ih;
+    c.strokeStyle = css('--muted'); c.beginPath(); c.moveTo(X(0), mt); c.lineTo(X(0), mt+ih); c.moveTo(ml, Y(0)); c.lineTo(ml+iw, Y(0)); c.stroke();
+    for (const k of [0,1]){ c.fillStyle = css('--c'); loc.forEach(rr => { const x = Math.max(-xm, rr.re[k]); c.fillRect(X(x)-1, Y(rr.im[k])-1, 2, 2); }); }
+    c.fillStyle = css('--d'); for (const k of [0,1]){ c.beginPath(); c.arc(X(Math.max(-xm, r.re[k])), Y(r.im[k]), 6, 0, 2*Math.PI); c.fill(); } }
+  /* stats */
+  const w0 = Math.sqrt(p0/(P.V*P.L)), osc = r.disc < 0;
+  const regime = r.disc < 0 ? T('欠阻尼：忽大忽小','underdamped: surges') : Math.abs(r.disc) < 1e-9*Math.abs(r.disc+1) ? T('臨界阻尼','critical') : T('過阻尼：平穩','overdamped: steady');
+  const tail = S.out.slice(Math.floor(S.out.length*0.5)), avgQ = tail.reduce((s,o) => s+o[1], 0)/tail.length*1e6;
+  $('stats').innerHTML =
+    `<div class="stat">${T('特徵根','Roots')} λ<br><b>${f(r.re[0])} ${r.im[0] ? '± ' + f(r.im[0]) + 'i' : ', ' + f(r.re[1])}</b> s⁻¹</div>` +
+    `<div class="stat">${T('判斷','Regime')}<br><b>${regime}</b></div>` +
+    `<div class="stat">${T('Helmholtz 頻率','Helmholtz frequency')} ω₀ = √(p₀/VL)<br><b>${f(w0)} rad/s ≈ ${f(w0/2/Math.PI)} Hz</b></div>` +
+    `<div class="stat">${T('平衡流量','Equilibrium flow')} Q*<br><b>${f(r.e.Q*1e6,1)} mL/s</b>（${T('開蓋','open lid')} ${f(Qopen,1)}）</div>` +
+    `<div class="stat">${T('等效阻力','Effective resistance')} R = 2βQ*<br><b>${r.R.toExponential(2)}</b> Pa·s/m³</div>` +
+    `<div class="stat">${T('模擬後半段平均流量','Mean flow, 2nd half of run')}<br><b>${f(avgQ,1)} mL/s</b>，${T('氣泡','bubbles')} ${S.bubbles.length} ${T('顆','')}</div>`;
+}
+for (const id of ['V','h','l','d','G','Ts','db']) link(id, id+'N', drawAll);
+$('bub').onchange = drawAll;
+const pres = [{V:3, G:0}, {V:3, G:0.5}, {V:9, G:0}];
+document.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { const o = pres[+b.dataset.pre]; setv('V', o.V); setv('G', o.G); drawAll(); });
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+tex(); drawAll();
+window.addEventListener('load', () => { tex(); drawAll(); });
+</script>
+</body>
+</html>
