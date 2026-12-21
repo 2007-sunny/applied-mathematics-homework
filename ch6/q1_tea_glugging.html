@@ -293,7 +293,7 @@ tex(); drawAll();
     const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = +cv.dataset.h; cv.width = W*dpr; cv.height = H*dpr; cv.style.height = H + 'px';
     const c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
     qHist.push([t, Q]); while (qHist.length && qHist[0][0] < t - 0.6) qHist.shift(); if (qHist.length && qHist[qHist.length-1][0] < qHist[0][0]) qHist.length = 0;
-    const sc = Math.min((H-60)/(Htank+0.02+0.03+0.1), (W*0.42)/(2*RT)), tw = 2*RT*sc, x0 = Math.max(20, W/2 - (2*RT*Math.min((H-60)/(Htank+0.15), (W*0.42)/(2*RT)) + 230)/2), bot = H - 30 - 0.12*sc, top = bot - Htank*sc;
+    const sc = Math.min((H-60)/(Htank+0.02+0.03+0.1), (W*0.42)/(2*RT)), tw = 2*RT*sc, x0 = Math.max(20, W*0.06), bot = H - 30 - 0.12*sc, top = bot - Htank*sc;
     const Y = yw => bot - (yw - y0)*sc, X = xw => x0 + (xw + RT)*sc;
     /* air: color = pressure drop */
     const H0 = rho*g*P.h, fr = Math.max(0, Math.min(1, p/H0));
@@ -324,12 +324,26 @@ tex(); drawAll();
     /* stand */
     c.fillStyle = '#6b5440'; c.fillRect(x0 - 10, bot + 3, tw + 20, H - 12 - bot - 3);
     /* pressure legend */
-    const lx = Math.min(W - 70, x0 + tw + 190), ly0 = 30, lh2 = H - 90, gr = c.createLinearGradient(0, ly0, 0, ly0 + lh2); gr.addColorStop(0, `rgb(${hi})`); gr.addColorStop(1, `rgb(${lo})`);
+    const lx = x0 + tw + 170, ly0 = 30, lh2 = H - 90, gr = c.createLinearGradient(0, ly0, 0, ly0 + lh2); gr.addColorStop(0, `rgb(${hi})`); gr.addColorStop(1, `rgb(${lo})`);
     c.fillStyle = gr; c.fillRect(lx, ly0, 16, lh2); c.strokeStyle = css('--muted'); c.lineWidth = 1; c.strokeRect(lx, ly0, 16, lh2);
     c.fillStyle = css('--ink'); c.font = '12px sans-serif'; c.fillText('p₀', lx + 20, ly0 + lh2); c.fillText('p₀ − ρgh', lx - 10, ly0 - 8);
     const my = ly0 + lh2*(1 - fr); c.beginPath(); c.moveTo(lx - 8, my); c.lineTo(lx, my); c.lineTo(lx - 8, my - 5); c.closePath(); c.fill();
     c.fillText(T('罐內氣壓','air pressure'), lx - 6, ly0 + lh2 + 18);
     c.font = '600 13px sans-serif'; c.fillText(`Q = ${(Q*1e6).toFixed(1)} mL/s`, nx + 22, ny0 + 20); c.fillText(`p₀ − ${p.toFixed(0)} Pa`, x0 + 8, top + 20);
+    /* close-up of the outlet: copy & magnify the tap region */
+    const ix = lx + 75, iw = W - ix - 12;
+    if (iw > 160){
+      const rw = 85, rh = 110, rx = sx - 35, ry = sy - 40, zz = Math.min(iw/rw, (H - 40)/rh), ih = rh*zz;
+      c.save(); c.imageSmoothingEnabled = true;
+      c.drawImage(cv, rx*dpr, ry*dpr, rw*dpr, rh*dpr, ix, 20, rw*zz, ih);
+      c.restore();
+      c.strokeStyle = css('--ink'); c.lineWidth = 2; c.strokeRect(ix, 20, rw*zz, ih);
+      c.strokeStyle = css('--muted'); c.setLineDash([4,4]); c.lineWidth = 1; c.strokeRect(rx, ry, rw, rh);
+      c.beginPath(); c.moveTo(rx + rw, ry); c.lineTo(ix, 20); c.moveTo(rx + rw, ry + rh); c.lineTo(ix, 20 + ih); c.stroke(); c.setLineDash([]);
+      c.fillStyle = css('--card'); c.fillRect(ix + 1, 21, 120, 22); c.fillStyle = css('--ink'); c.font = '600 13px sans-serif';
+      c.fillText(T('出水口特寫','outlet close-up'), ix + 8, 37);
+      c.fillText(`Q = ${(Q*1e6).toFixed(1)} mL/s`, ix + 8, 20 + ih - 10);
+    }
   }
   function frame(ts){
     requestAnimationFrame(frame);
