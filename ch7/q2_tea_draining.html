@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- 作者：Claude Opus 5.5（應數 AI 作業 小考六 Ch7 Q1，使用者的紅茶罐題材），20261221 -->
+<!-- 作者：Claude Opus 5.5（應數 AI 作業 小考六 Ch7 Q2，使用者的紅茶罐題材：茶水鐘），20261221 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>紅茶罐：打開蓋子，多久流完？</title>
+<title>紅茶水鐘：罐子要做成什麼形狀？</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
@@ -33,6 +33,7 @@ canvas{width:100%;display:block}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
 .stat{background:var(--accent-bg);border-radius:8px;padding:8px 12px}
 .stat b{font-size:1.25rem}
+.shapes{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.shapes button.on{background:var(--a);color:#fff;border-color:var(--a)}
 .katex{font-size:1.05em;position:relative}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
 </style>
@@ -41,53 +42,56 @@ canvas{width:100%;display:block}
 <div class="wrap">
 <header>
   <div><div class="tag t" data-en="Applied Math AI Homework | Quiz 6 range Arfken Ch7.1–7.3 | Q2">應用數學 AI 作業｜小考六範圍 Arfken Ch7.1–7.3｜Q2</div>
-  <h1 class="t" data-en="Tea dispenser: lid open, how long until it is empty?">紅茶罐：打開蓋子，多久流完？</h1></div>
+  <h1 class="t" data-en="Tea water clock: what shape should the dispenser be?">紅茶水鐘：罐子要做成什麼形狀？</h1></div>
   <div class="btns"><button id="langBtn">English</button><button id="dlBtn" class="t" data-en="Download HTML">下載 HTML</button></div>
 </header>
 
 <section class="card">
   <h2 class="t" data-en="Problem">題目</h2>
-  <p class="t" data-en="A large cylindrical tea dispenser (inner diameter \(D\)) has a tap of diameter \(d\) at the bottom. With the lid <b>open</b>, the air above the tea stays at atmospheric pressure. The initial tea level above the tap is \(h_0\). Find \(h(t)\), the flow rate \(Q(t)\), and the time \(T\) to empty the dispenser. (With the lid closed the flow glugs instead; that is the Ch6 problem.)">一個大圓柱形紅茶罐（內徑 \(D\)），底部有口徑 \(d\) 的水龍頭。蓋子<b>打開</b>，茶面上方一直是大氣壓。茶面距龍頭的初始高度是 \(h_0\)。求水位 \(h(t)\)、流量 \(Q(t)\)，以及整罐流完所需時間 \(T\)。（蓋子關上會咕嚕咕嚕忽大忽小，那是第六章那一題。）</p>
+  <p class="t" data-en="Open the lid of a tea dispenser and let it drain through a small hole at the bottom. In a straight cylinder the level drops fast at first and slowly at the end, so it is a bad clock. (1) For a dispenser whose radius depends on height, \(r=r(h)\), set up the ODE for \(h(t)\) and solve it by separation of variables. (2) Inverse problem: what shape \(r(h)\) makes the level fall at a <b>constant</b> rate, so equally spaced marks on the side read equal times (an ancient Egyptian clepsydra)? (3) Race: with the same tea volume, the same height and the same hole, which shape empties first: cylinder, funnel, pyramid-like cone, sphere, hourglass, bottle, or the clepsydra?">打開紅茶罐的蓋子，讓茶從底部小孔流光。直筒圓柱罐的水位一開始降得快、最後降得慢，拿來當時鐘很爛。(1) 罐子半徑隨高度變化 \(r=r(h)\)，寫出 \(h(t)\) 的 ODE，用分離變數解。(2) 反問題：罐子要做成什麼形狀，水位才會<b>等速</b>下降，讓罐身上等距的刻度剛好代表相等的時間（古埃及的刻漏）？(3) 競賽：茶量、高度、孔都一樣，圓柱、漏斗、寬底圓錐、球、沙漏、酒瓶、刻漏，哪個最先流完？</p>
 </section>
 
 <section class="card">
   <h2 class="t" data-en="Physical Principles">物理原理解析</h2>
-  <h3 class="t" data-en="① Torricelli gives a first-order ODE">① Torricelli 定律給出一階 ODE</h3>
-  <p class="t" data-en="Bernoulli between the tea surface and the tap gives the outflow speed \(v=\sqrt{2gh}\). Real taps contract the jet, so multiply by a discharge coefficient \(C_d\approx0.6\). Volume conservation (\(A=\pi D^2/4\), \(a=\pi d^2/4\)):">茶面與龍頭之間用 Bernoulli，出口流速 \(v=\sqrt{2gh}\)。真實的龍頭水柱會收縮，所以乘上流量係數 \(C_d\approx0.6\)。由體積守恆（\(A=\pi D^2/4\)、\(a=\pi d^2/4\)）：</p>
-  <div class="eq">\[A\frac{dh}{dt}=-C_d\,a\sqrt{2gh}\quad\Longrightarrow\quad \frac{dh}{dt}=-k\sqrt h,\qquad k=C_d\frac{a}{A}\sqrt{2g}\]</div>
+  <h3 class="t" data-en="① Volume balance + Torricelli">① 體積守恆＋Torricelli</h3>
+  <p class="t" data-en="The volume lost from the surface equals what leaves the hole. The surface area is \(A(h)=\pi r(h)^2\) and the jet speed is \(\sqrt{2gh}\):">液面減少的體積 = 從孔流出的體積。液面面積 \(A(h)=\pi r(h)^2\)，噴出速度 \(\sqrt{2gh}\)：</p>
+  <div class="eq">\[ A(h)\,\frac{dh}{dt}=-C_d\,a\sqrt{2gh} \]</div>
   <h3 class="t" data-en="② Separation of variables (§7.2)">② 分離變數（§7.2）</h3>
-  <p class="t" data-en="The right-hand side is a product of a function of \(t\) (here 1) and a function of \(h\), so the equation is separable:">右邊是「t 的函數 × h 的函數」，所以可以分離變數：</p>
-  <div class="eq">\[\int_{h_0}^{h}\frac{dh'}{\sqrt{h'}}=-k\int_0^t dt'\;\Rightarrow\;\sqrt h=\sqrt{h_0}-\frac k2t\;\Rightarrow\;h(t)=\Big(\sqrt{h_0}-\frac k2t\Big)^2,\qquad T=\frac{2\sqrt{h_0}}{k}=\frac{A}{C_d\,a}\sqrt{\frac{2h_0}{g}}\]</div>
-  <p class="t" data-en="So \(h\) falls as a parabola, the flow \(Q=C_d a\sqrt{2gh}\) falls <b>linearly</b> in time, and the time to empty grows only as \(\sqrt{h_0}\): a dispenser filled 4 times as high empties in only 2 times as long, because a higher level also pushes harder.">所以水位按拋物線下降，流量 \(Q=C_d a\sqrt{2gh}\) 隨時間<b>線性</b>減少；而流完時間只隨 \(\sqrt{h_0}\) 增加。裝 4 倍高的茶只要 2 倍時間，因為水位越高，推力也越大。</p>
-  <h3 class="t" data-en="③ Uniqueness fails at h = 0">③ 在 h = 0 唯一性失效</h3>
-  <p class="t" data-en="\(f(h)=-k\sqrt h\) has \(\partial f/\partial h\to\infty\) at \(h=0\): it is not Lipschitz there, so the uniqueness theorem does not apply. Indeed \(h\equiv0\) and “empty since time \(T\)” both satisfy the ODE: looking at an empty dispenser, you cannot tell from the ODE when it became empty. On the slope field below, all solution curves merge into \(h=0\) in finite time, unlike exponential decay which never reaches 0.">\(f(h)=-k\sqrt h\) 在 \(h=0\) 有 \(\partial f/\partial h\to\infty\)，不滿足 Lipschitz 條件，唯一性定理不適用。確實，\(h\equiv0\) 和「從時刻 \(T\) 起就空了」都滿足同一條 ODE：看到一個空罐子，從 ODE 推不回它是何時流完的。下方斜率場上，所有解曲線都在有限時間內併入 \(h=0\)；指數衰減就永遠到不了 0。</p>
-  <h3 class="t" data-en="④ Numerical check: Euler's method">④ 數值驗證：Euler 法</h3>
-  <p class="t" data-en="Euler's method \(h_{n+1}=h_n-k\sqrt{h_n}\,\Delta t\) follows the slope field step by step. The error per unit time is proportional to \(\Delta t\) (first-order method); try a large step to see it drift from the exact parabola.">Euler 法 \(h_{n+1}=h_n-k\sqrt{h_n}\,\Delta t\) 沿著斜率場一步一步走。單位時間的誤差與 \(\Delta t\) 成正比（一階方法）；把步長調大，就能看到它偏離精確的拋物線。</p>
+  <p class="t" data-en="The right side is a function of \(h\) only, so the variables separate. The time to go from \(H\) to \(h\) is an integral; the total time to empty is">右邊只跟 \(h\) 有關，可以分離變數。從 \(H\) 降到 \(h\) 所花的時間是一個積分；流完時間是</p>
+  <div class="eq">\[ t(h)=\frac{1}{C_d a\sqrt{2g}}\int_h^H \frac{A(s)}{\sqrt s}\,ds,\qquad T=t(0) \]</div>
+  <p class="t" data-en="For a power-law shape \(r=R\,(h/H)^n\): \(A\propto h^{2n}\), so \(\dfrac{dh}{dt}=-\dfrac{C_d a\sqrt{2g}\,H^{2n}}{\pi R^2}\,h^{\frac12-2n}\), which integrates to">對冪次形狀 \(r=R\,(h/H)^n\)：\(A\propto h^{2n}\)，所以 \(\dfrac{dh}{dt}=-\dfrac{C_d a\sqrt{2g}\,H^{2n}}{\pi R^2}\,h^{\frac12-2n}\)，積分得到</p>
+  <div class="eq">\[ h(t)=H\Big(1-\frac tT\Big)^{\frac{1}{2n+1/2}},\qquad T=\frac{\pi R^2\sqrt H}{C_d a\sqrt{2g}\,(2n+\tfrac12)} \]</div>
+  <h3 class="t" data-en="③ Inverse problem: the clepsydra">③ 反問題：刻漏</h3>
+  <p class="t" data-en="Constant speed means \(dh/dt\) does not depend on \(h\): \(\frac12-2n=0\Rightarrow n=\frac14\). The vessel must widen like \(r\propto h^{1/4}\), and \(h(t)\) becomes a straight line. Here we solved backwards: from the solution we wanted, we found the equation (the shape) that produces it.">等速就是 \(dh/dt\) 跟 \(h\) 無關：\(\frac12-2n=0\Rightarrow n=\frac14\)。容器要照 \(r\propto h^{1/4}\) 往上張開，\(h(t)\) 就變成直線。這裡是倒過來解：先指定想要的解，再找出會產生它的方程（形狀）。</p>
+  <h3 class="t" data-en="④ Uniqueness at the bottom">④ 底部的唯一性</h3>
+  <p class="t" data-en="For \(n\lt \frac14\), \(f(h)\propto h^{1/2-2n}\) is not Lipschitz at \(h=0\): the level reaches 0 in finite time, and \(h\equiv0\) is also a solution, so running time backwards from an empty tank is not unique. For \(n=\frac14\) the speed stays constant to the end.">當 \(n\lt \frac14\)，\(f(h)\propto h^{1/2-2n}\) 在 \(h=0\) 不滿足 Lipschitz：水位在有限時間到 0，而 \(h\equiv0\) 也是解，所以從空罐倒推回去不唯一。\(n=\frac14\) 時速度一路保持定值。</p>
 </section>
 
 <section class="card">
-  <h2 class="t" data-en="Interactive: your dispenser">互動：你的紅茶罐</h2>
+  <h2 class="t" data-en="Interactive: pick a shape">互動：選一種罐形</h2>
+  <div class="shapes" id="shapes"></div>
   <div class="ctrl">
-    <label><span class="t" data-en="Dispenser inner diameter \(D\) (cm)">罐子內徑 \(D\)（cm）</span><div class="row"><input type="range" id="D" min="10" max="40" step="0.5" value="22"><input type="number" id="DN" min="10" max="40" step="0.5" value="22"></div></label>
-    <label><span class="t" data-en="Tap diameter \(d\) (mm)">龍頭口徑 \(d\)（mm）</span><div class="row"><input type="range" id="d" min="3" max="20" step="0.5" value="8"><input type="number" id="dN" min="3" max="20" step="0.5" value="8"></div></label>
-    <label><span class="t" data-en="Initial level \(h_0\) (cm)">初始水位 \(h_0\)（cm）</span><div class="row"><input type="range" id="h0" min="2" max="50" step="0.5" value="30"><input type="number" id="h0N" min="2" max="50" step="0.5" value="30"></div></label>
-    <label><span class="t" data-en="Discharge coefficient \(C_d\)">流量係數 \(C_d\)</span><div class="row"><input type="range" id="Cd" min="0.3" max="1" step="0.01" value="0.62"><input type="number" id="CdN" min="0.3" max="1" step="0.01" value="0.62"></div></label>
-    <label><span class="t" data-en="Euler step \(\Delta t\) (s)">Euler 步長 \(\Delta t\)（s）</span><div class="row"><input type="range" id="dt" min="1" max="120" step="1" value="40"><input type="number" id="dtN" min="1" max="120" step="1" value="40"></div></label>
-    <label><span class="t" data-en="Time cursor (fraction of T)">時間游標（T 的比例）</span><div class="row"><input type="range" id="tc" min="0" max="1" step="0.01" value="0.3"><input type="number" id="tcN" min="0" max="1" step="0.01" value="0.3"></div></label>
+    <label><span class="t" data-en="Custom power \(n\) in \(r\propto h^n\)">自訂指數 \(n\)（\(r\propto h^n\)）</span><div class="row"><input type="range" id="n" min="0" max="1.5" step="0.01" value="0.25"><input type="number" id="nN" min="0" max="1.5" step="0.01" value="0.25"></div></label>
+    <label><span class="t" data-en="Height \(H\) (cm)">高度 \(H\)（cm）</span><div class="row"><input type="range" id="H" min="10" max="60" step="1" value="35"><input type="number" id="HN" min="10" max="60" step="1" value="35"></div></label>
+    <label><span class="t" data-en="Tea volume (L)">茶量（L）</span><div class="row"><input type="range" id="V" min="1" max="20" step="0.5" value="8"><input type="number" id="VN" min="1" max="20" step="0.5" value="8"></div></label>
+    <label><span class="t" data-en="Hole diameter \(d\) (mm)">孔徑 \(d\)（mm）</span><div class="row"><input type="range" id="d" min="2" max="15" step="0.5" value="6"><input type="number" id="dN" min="2" max="15" step="0.5" value="6"></div></label>
+    <label><span class="t" data-en="Playback: real seconds per animation second">播放倍速（每秒動畫 = 幾秒真實時間）</span><div class="row"><input type="range" id="spd" min="5" max="200" step="5" value="60"><input type="number" id="spdN" min="5" max="200" step="5" value="60"></div></label>
   </div>
+  <div class="btns"><button id="play" class="t" data-en="Pause / Play">暫停 / 播放</button><button id="reset" class="t" data-en="Refill">重新裝滿</button></div>
   <div class="stats" id="stats"></div>
+  <div class="plots" style="margin-top:12px">
+    <div class="plot"><canvas id="cTank" height="440"></canvas><p class="cap t" data-en="The dispenser draining. Marks on the right are where the level is at every tenth of T: equally spaced only for the clepsydra. Stream thickness ∝ flow.">罐子排空中。右邊刻度是每經過 T/10 時的水位：只有刻漏是等距的。水柱粗細 ∝ 流量。</p></div>
+    <div class="plot"><canvas id="cH" height="440"></canvas><p class="cap t" data-en="h(t)/H for every shape, same volume, height and hole. The clepsydra is a straight line. The dot follows the animation.">所有罐形的 h(t)/H（茶量、高度、孔都相同）。刻漏是一條直線。圓點跟著動畫走。</p></div>
+  </div>
 </section>
 
 <section class="card">
-  <div class="plots">
-    <div class="plot"><canvas id="cTank" height="340"></canvas><p class="cap t" data-en="The dispenser at the time cursor. Stream width ∝ flow rate.">時間游標當下的罐子。水柱粗細 ∝ 流量。</p></div>
-    <div class="plot"><canvas id="cH" height="340"></canvas><p class="cap t" data-en="Slope field of dh/dt = −k√h, the exact solution (solid), Euler (dots), and exponential decay with the same initial slope (dashed) for comparison.">dh/dt = −k√h 的斜率場、精確解（實線）、Euler 法（點），以及相同初始斜率的指數衰減（虛線）作對照。</p></div>
-    <div class="plot"><canvas id="cQ" height="300"></canvas><p class="cap t" data-en="Flow rate Q(t): a straight line, because √h falls linearly.">流量 Q(t)：一條直線，因為 √h 隨時間線性下降。</p></div>
-    <div class="plot"><canvas id="cT" height="300"></canvas><p class="cap t" data-en="Time to empty T vs initial level h₀: a √h₀ curve. The dot is the current setting.">流完時間 T 對初始水位 h₀：一條 √h₀ 曲線。圓點是目前設定。</p></div>
-  </div>
+  <h2 class="t" data-en="Race: same tea, same height, same hole">競賽：同樣的茶、同樣高、同樣的孔</h2>
+  <div class="btns"><button id="race" class="t" data-en="Start the race">開始比賽</button></div>
+  <div class="plot" style="margin-top:10px"><canvas id="cRace" height="360"></canvas><p class="cap t" data-en="Each vessel is scaled so it holds the same volume. Shapes that keep their tea high up (wide at the top) win: the pressure head stays large while most of the tea leaves. Shapes with tea at the bottom (wide base) lose.">每個容器都縮放成相同容量。把茶放在高處（上寬）的形狀會贏：大部分茶流出時水頭還很高。茶集中在底部（下寬）的會輸。</p></div>
+  <div class="plot" style="margin-top:10px"><canvas id="cT" height="300"></canvas><p class="cap t" data-en="Power family \(r\propto h^n\) at fixed volume: \(T(n)\). Larger \(n\) puts more tea near the top and drains faster. The dot is the custom shape.">冪次族 \(r\propto h^n\)、固定容量下的 \(T(n)\)。\(n\) 越大，茶越集中在上方，流得越快。圓點是自訂形狀。</p></div>
 </section>
 </div>
-
 <script>
 function tex(){ if (window.renderMathInElement) renderMathInElement(document.body, {
   delimiters:[{left:'\\[', right:'\\]', display:true}, {left:'\\(', right:'\\)', display:false}],
@@ -104,7 +108,7 @@ document.getElementById('dlBtn').onclick = () => {
   fetch(location.href).then(r => r.text()).catch(() => null).then(src => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([src || '<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'}));
-    a.download = 'q2_tea_draining.html'; a.click(); }); };
+    a.download = 'q2_tea_clock.html'; a.click(); }); };
 
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function setup(cv){
@@ -117,82 +121,120 @@ const $ = id => document.getElementById(id), val = id => +$(id).value;
 function link(r, n, cb){ const R = $(r), N = $(n);
   R.oninput = () => { N.value = R.value; cb(); };
   N.onchange = () => { const v = Math.min(+N.max, Math.max(+N.min, +N.value || 0)); N.value = v; R.value = v; cb(); }; }
-const g = 9.81;
-function model(){
-  const D = val('D')/100, d = val('d')/1000, h0 = val('h0')/100, Cd = val('Cd'), A = Math.PI*D*D/4, a = Math.PI*d*d/4;
-  const k = Cd*a/A*Math.sqrt(2*g), Te = 2*Math.sqrt(h0)/k;
-  return {D, d, h0, Cd, A, a, k, Te, h: t => t >= Te ? 0 : Math.pow(Math.sqrt(h0) - k*t/2, 2), Q: t => Cd*a*Math.sqrt(2*g*Math.max(0, t >= Te ? 0 : Math.pow(Math.sqrt(h0) - k*t/2, 2)))}; }
-const mmss = s => { const m = Math.floor(s/60), r = Math.round(s - 60*m); return m ? `${m} ${T('分','min')} ${r} ${T('秒','s')}` : `${s.toFixed(1)} ${T('秒','s')}`; };
-
 function frame(c, ml, mt, iw, ih, xmax, ymax, xl, yl, nx=5, ny=5){
   c.strokeStyle = css('--grid'); c.fillStyle = css('--muted'); c.font = '12px sans-serif'; c.lineWidth = 1;
   for (let i = 0; i <= nx; i++){ const x = ml + i/nx*iw; c.beginPath(); c.moveTo(x, mt); c.lineTo(x, mt+ih); c.stroke(); c.fillText(+(xmax*i/nx).toPrecision(3), x-8, mt+ih+14); }
   for (let j = 0; j <= ny; j++){ const y = mt + ih - j/ny*ih; c.beginPath(); c.moveTo(ml, y); c.lineTo(ml+iw, y); c.stroke(); c.fillText(+(ymax*j/ny).toPrecision(3), 2, y+4); }
   c.fillText(xl, ml+iw-60, mt+ih+28); c.save(); c.translate(12, mt+ih/2+30); c.rotate(-Math.PI/2); c.fillText(yl, 0, 0); c.restore(); }
-
-function drawTank(M){
-  const {ctx:c, w, h} = setup($('cTank')), t = val('tc')*M.Te, hh = M.h(t), Q = M.Q(t);
-  const Hmax = 0.5, tw = Math.min(w*0.45, 60 + M.D*600), x0 = w/2 - tw/2, bot = h - 80, top = 30, sc = (bot-top)/Hmax;
-  c.fillStyle = css('--tea'); c.globalAlpha = .75; c.fillRect(x0, bot - hh*sc, tw, hh*sc); c.globalAlpha = 1;
-  c.strokeStyle = css('--ink'); c.lineWidth = 3; c.beginPath(); c.moveTo(x0, top); c.lineTo(x0, bot); c.lineTo(x0+tw, bot); c.lineTo(x0+tw, top); c.stroke();
-  c.setLineDash([4,4]); c.strokeStyle = css('--muted'); c.lineWidth = 1; c.beginPath(); c.moveTo(x0-10, top); c.lineTo(x0+tw+10, top); c.stroke(); c.setLineDash([]);
-  c.fillStyle = css('--muted'); c.font = '12px sans-serif'; c.fillText(T('蓋子打開 → p = p₀','lid open → p = p₀'), x0, top-8);
-  const ty = bot - 12; c.strokeStyle = css('--ink'); c.lineWidth = 6; c.beginPath(); c.moveTo(x0+tw, ty); c.lineTo(x0+tw+40, ty); c.stroke();
-  const sw = Math.max(0, 2 + Q*1e6/8); if (Q > 0){ c.strokeStyle = css('--tea'); c.lineWidth = sw; c.beginPath(); c.moveTo(x0+tw+40, ty); c.quadraticCurveTo(x0+tw+60, ty+10, x0+tw+62, h-8); c.stroke(); }
-  c.strokeStyle = css('--d'); c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0-18, bot-hh*sc); c.lineTo(x0-18, ty); c.stroke();
-  c.fillStyle = css('--d'); c.font = '600 13px sans-serif'; c.fillText('h = ' + (hh*100).toFixed(1) + ' cm', 6, (bot-hh*sc+ty)/2);
-  c.fillStyle = css('--ink'); c.fillText('t = ' + t.toFixed(0) + ' s', w-80, 20); c.fillText('Q = ' + (Q*1e6).toFixed(1) + ' mL/s', w-130, 40); }
-
-function drawH(M){
-  const {ctx:c, w, h} = setup($('cH')), ml = 46, mt = 10, iw = w-ml-14, ih = h-mt-40, xmax = M.Te*1.25, ymax = M.h0*100*1.15;
-  frame(c, ml, mt, iw, ih, xmax, ymax, 't (s)', 'h (cm)');
-  const X = t => ml + t/xmax*iw, Y = hc => mt + ih - hc/ymax*ih;
-  c.strokeStyle = css('--muted'); c.lineWidth = 1; c.globalAlpha = .55;
-  for (let i = 0; i < 16; i++) for (let j = 0; j < 12; j++){ const t = (i+.5)/16*xmax, hc = (j+.5)/12*ymax, slope = -M.k*Math.sqrt(hc/100)*100;
-    const px = iw/xmax, py = ih/ymax, dx = 1, dy = slope, L = Math.hypot(dx*px, dy*py), s = 10/L;
-    c.beginPath(); c.moveTo(X(t) - dx*s*px/px*1, Y(hc)); c.moveTo(X(t)-dx*px*s, Y(hc)+dy*py*s); c.lineTo(X(t)+dx*px*s, Y(hc)-dy*py*s); c.stroke(); }
-  c.globalAlpha = 1;
-  c.setLineDash([6,4]); c.strokeStyle = css('--c'); c.lineWidth = 2; c.beginPath(); const tau = Math.sqrt(M.h0)/M.k;
-  for (let i = 0; i <= 300; i++){ const t = i/300*xmax, v = M.h0*Math.exp(-t/tau)*100; i ? c.lineTo(X(t), Y(v)) : c.moveTo(X(t), Y(v)); } c.stroke(); c.setLineDash([]);
-  c.strokeStyle = css('--a'); c.lineWidth = 2.5; c.beginPath();
-  for (let i = 0; i <= 400; i++){ const t = i/400*xmax, v = M.h(t)*100; i ? c.lineTo(X(t), Y(v)) : c.moveTo(X(t), Y(v)); } c.stroke();
-  const dt = val('dt'); let hh = M.h0, t = 0; c.fillStyle = css('--d'); c.strokeStyle = css('--d'); c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(0), Y(hh*100));
-  const pts = [[0, hh]]; while (t < xmax && pts.length < 2000){ hh = Math.max(0, hh - M.k*Math.sqrt(hh)*dt); t += dt; pts.push([t, hh]); c.lineTo(X(t), Y(hh*100)); } c.stroke();
-  pts.forEach(([t, v]) => { c.beginPath(); c.arc(X(t), Y(v*100), 3, 0, 2*Math.PI); c.fill(); });
-  const tc = val('tc')*M.Te; c.strokeStyle = css('--ink'); c.lineWidth = 1; c.beginPath(); c.moveTo(X(tc), mt); c.lineTo(X(tc), mt+ih); c.stroke();
-  c.font = '12px sans-serif'; c.fillStyle = css('--a'); c.fillText(T('精確解','exact'), ml+iw-110, mt+16); c.fillStyle = css('--d'); c.fillText('Euler', ml+iw-110, mt+32); c.fillStyle = css('--c'); c.fillText(T('指數衰減','exponential'), ml+iw-110, mt+48);
-  const iEnd = pts.findIndex(p => p[1] <= 0); return iEnd > 0 ? pts[iEnd][0] : null; }
-
-function drawQ(M){
-  const {ctx:c, w, h} = setup($('cQ')), ml = 46, mt = 10, iw = w-ml-14, ih = h-mt-40, xmax = M.Te*1.15, ymax = M.Q(0)*1e6*1.15;
-  frame(c, ml, mt, iw, ih, xmax, ymax, 't (s)', 'Q (mL/s)');
-  const X = t => ml + t/xmax*iw, Y = q => mt + ih - q/ymax*ih;
-  c.strokeStyle = css('--tea'); c.lineWidth = 2.5; c.beginPath();
-  for (let i = 0; i <= 300; i++){ const t = i/300*xmax, v = M.Q(t)*1e6; i ? c.lineTo(X(t), Y(v)) : c.moveTo(X(t), Y(v)); } c.stroke();
-  const tc = val('tc')*M.Te; c.fillStyle = css('--d'); c.beginPath(); c.arc(X(tc), Y(M.Q(tc)*1e6), 5, 0, 2*Math.PI); c.fill(); }
-
-function drawT(M){
-  const {ctx:c, w, h} = setup($('cT')), ml = 46, mt = 10, iw = w-ml-14, ih = h-mt-40, xmax = 50, Tm = 2*Math.sqrt(0.5)/M.k, ymax = Tm*1.1;
-  frame(c, ml, mt, iw, ih, xmax, ymax, 'h₀ (cm)', 'T (s)');
-  const X = v => ml + v/xmax*iw, Y = v => mt + ih - v/ymax*ih;
-  c.strokeStyle = css('--a'); c.lineWidth = 2.5; c.beginPath();
-  for (let i = 0; i <= 200; i++){ const hc = i/200*xmax, v = 2*Math.sqrt(hc/100)/M.k; i ? c.lineTo(X(hc), Y(v)) : c.moveTo(X(hc), Y(v)); } c.stroke();
-  c.fillStyle = css('--d'); c.beginPath(); c.arc(X(M.h0*100), Y(M.Te), 6, 0, 2*Math.PI); c.fill(); }
-
-function drawAll(){
-  const M = model(); drawTank(M); const te = drawH(M); drawQ(M); drawT(M);
-  const vol = M.A*M.h0*1000;
-  $('stats').innerHTML =
-    `<div class="stat">${T('流完時間','Time to empty')} T<br><b>${mmss(M.Te)}</b></div>` +
-    `<div class="stat">${T('茶量','Tea volume')}<br><b>${vol.toFixed(2)} L</b></div>` +
-    `<div class="stat">${T('初始流量','Initial flow')} Q(0)<br><b>${(M.Q(0)*1e6).toFixed(1)} mL/s</b></div>` +
-    `<div class="stat">k = C<sub>d</sub>(a/A)√(2g)<br><b>${M.k.toExponential(3)} m<sup>1/2</sup>/s</b></div>` +
-    `<div class="stat">${T('Euler 估計的 T','Euler estimate of T')}<br><b>${te === null ? '—' : mmss(te)}</b> ${te === null ? '' : `(${T('誤差','error')} ${((te-M.Te)/M.Te*100).toFixed(1)}%)`}</div>`; }
-for (const id of ['D','d','h0','Cd','dt','tc']) link(id, id+'N', drawAll);
-let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
-tex(); drawAll();
-window.addEventListener('load', () => { tex(); drawAll(); });
+const g = 9.81, Cd = 0.62;
+const SH = [
+  {id:'cyl',  zh:'圓柱', en:'cylinder',  r:z => 1},
+  {id:'clep', zh:'刻漏 r∝h¼', en:'clepsydra r∝h¼', r:z => Math.pow(Math.max(z,1e-4), 0.25)},
+  {id:'fun',  zh:'漏斗（下尖）', en:'funnel (point down)', r:z => 0.04 + 0.96*z},
+  {id:'cone', zh:'寬底圓錐', en:'wide-base cone', r:z => 1 - 0.92*z},
+  {id:'sph',  zh:'球', en:'sphere', r:z => 0.05 + Math.sqrt(Math.max(0, 1 - (2*z-1)**2))},
+  {id:'hour', zh:'沙漏', en:'hourglass', r:z => 0.18 + Math.abs(2*z - 1)},
+  {id:'bott', zh:'酒瓶', en:'bottle', r:z => z < 0.6 ? 1 : z < 0.78 ? 1 - 0.75*(z-0.6)/0.18 : 0.25},
+  {id:'vase', zh:'花瓶', en:'vase', r:z => 0.55 + 0.4*Math.sin(Math.PI*(z*1.6 + 0.15))},
+  {id:'pow',  zh:'自訂 r∝hⁿ', en:'custom r∝hⁿ', r:z => Math.pow(Math.max(z,1e-4), val('n'))}];
+const COL = ['#5b6170','#c23a6b','#2563c9','#d9731a','#1a9b6c','#8b5cf6','#0e7490','#b45309','#e11d48'];
+let cur = 'clep';
+/* build a vessel: scale R so that it holds V */
+function vessel(s){
+  const H = val('H')/100, V = val('V')/1000, a = Math.PI*(val('d')/1000)**2/4, N = 400;
+  let I = 0; for (let i = 0; i < N; i++){ const z = (i+0.5)/N; I += s.r(z)**2/N; }
+  const R = Math.sqrt(V/(Math.PI*I*H));
+  /* t(h) via u = √h: t(h) = ∫_{√h}^{√H} 2A(u²)/(Cd a √(2g)) du */
+  const M = 600, us = [], ts = []; let acc = 0; const k = Cd*a*Math.sqrt(2*g);
+  for (let j = M; j >= 0; j--){ const u = Math.sqrt(H)*j/M;
+    if (j < M){ const um = u + Math.sqrt(H)/M/2, A = Math.PI*(R*s.r(um*um/H))**2; acc += 2*A/k*Math.sqrt(H)/M; }
+    us.push(u*u); ts.push(acc); }
+  const Te = acc;
+  const hAt = t => { if (t >= Te) return 0; let lo = 0, hi = ts.length - 1; while (hi - lo > 1){ const m = (lo+hi) >> 1; ts[m] <= t ? lo = m : hi = m; }
+    const f = (t - ts[lo])/(ts[hi] - ts[lo] || 1); return us[lo] + (us[hi] - us[lo])*f; };
+  return {s, H, V, a, R, Te, hAt, Q: h => k*Math.sqrt(Math.max(h,0))}; }
+const mmss = s => { const m = Math.floor(s/60), r = Math.round(s - 60*m); return m ? `${m} ${T('分','min')} ${r} ${T('秒','s')}` : `${s.toFixed(1)} ${T('秒','s')}`; };
+/* shape buttons */
+SH.forEach((s, i) => { const b = document.createElement('button'); b.dataset.id = s.id; b.onclick = () => { cur = s.id; t = 0; drawStatic(); }; $('shapes').appendChild(b); });
+function labelShapes(){ [...$('shapes').children].forEach(b => { const s = SH.find(q => q.id === b.dataset.id); b.textContent = T(s.zh, s.en); b.classList.toggle('on', s.id === cur); }); }
+/* draw a vessel profile filled to level h */
+function drawVessel(c, Vs, cx, bot, sc, h, opt = {}){
+  const {s, H, R} = Vs, N = 80, P = [];
+  for (let i = 0; i <= N; i++){ const z = i/N; P.push([R*s.r(z)*sc, bot - z*H*sc]); }
+  if (h > 0){ const zt = h/H, g2 = c.createLinearGradient(0, bot - h*sc, 0, bot); g2.addColorStop(0, '#f4c95d'); g2.addColorStop(1, '#d99a1e'); c.fillStyle = g2; c.beginPath();
+    const M = Math.max(2, Math.ceil(zt*N)); for (let i = 0; i <= M; i++){ const z = zt*i/M; c.lineTo(cx + R*s.r(z)*sc, bot - z*H*sc); }
+    for (let i = M; i >= 0; i--){ const z = zt*i/M; c.lineTo(cx - R*s.r(z)*sc, bot - z*H*sc); } c.closePath(); c.fill(); }
+  c.strokeStyle = opt.col || css('--ink'); c.lineWidth = opt.lw || 2.5; c.beginPath();
+  P.forEach(([x, y], i) => i ? c.lineTo(cx + x, y) : c.moveTo(cx + x, y)); c.stroke();
+  c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(cx - x, y) : c.moveTo(cx - x, y)); c.stroke();
+  c.beginPath(); c.moveTo(cx - P[0][0], bot); c.lineTo(cx - 3, bot); c.moveTo(cx + 3, bot); c.lineTo(cx + P[0][0], bot); c.stroke(); }
+let t = 0, playing = true, last = 0, racing = false, rt0 = 0, VS = [], VC = null;
+function drawStatic(){ labelShapes(); VS = SH.map(vessel); VC = VS[SH.findIndex(s => s.id === cur)]; drawT(); stats(); }
+function stats(){ const v = VC, n = val('n');
+  $('stats').innerHTML = `<div class="stat">${T('流完時間','Time to empty')} T<br><b>${mmss(v.Te)}</b></div>` +
+  `<div class="stat">${T('底部半徑／最大半徑','bottom / max radius')}<br><b>${(v.R*v.s.r(0)*100).toFixed(1)} / ${(v.R*Math.max(...Array.from({length:50},(_,i)=>v.s.r(i/49)))*100).toFixed(1)} cm</b></div>` +
+  `<div class="stat">${T('初始流量','Initial flow')}<br><b>${(v.Q(v.H)*1e6).toFixed(1)} mL/s</b></div>` +
+  `<div class="stat">${T('自訂形狀','Custom shape')} n = ${n.toFixed(2)}<br><b>h ∝ (1 − t/T)<sup>${(1/(2*n+0.5)).toFixed(2)}</sup></b>${Math.abs(n-0.25) < 0.005 ? T('　← 等速！','　← constant speed!') : ''}</div>`; }
+function drawTank(){
+  const {ctx:c, w:W, h:Hc} = setup($('cTank')), v = VC, hh = v.hAt(t), bot = Hc - 80;
+  const rmax = Math.max(...Array.from({length: 60}, (_, i) => v.s.r(i/59)))*v.R, sc = Math.min((bot - 20)/v.H, (W*0.5)/(2*rmax)), cx = W*0.4;
+  drawVessel(c, v, cx, bot, sc, hh);
+  /* equal-time marks */
+  c.font = '11px sans-serif';
+  for (let k = 0; k <= 10; k++){ const y = bot - v.hAt(k*v.Te/10)*sc, xr = cx + rmax*sc + 14;
+    c.strokeStyle = css('--d'); c.lineWidth = 1.5; c.beginPath(); c.moveTo(xr, y); c.lineTo(xr + 12, y); c.stroke();
+    c.fillStyle = css('--d'); c.fillText(mmss(k*v.Te/10), xr + 16, y + 4); }
+  c.strokeStyle = css('--d'); c.beginPath(); c.moveTo(cx + rmax*sc + 14, bot); c.lineTo(cx + rmax*sc + 14, bot - v.H*sc); c.stroke();
+  /* stream */
+  const Q = v.Q(hh), q0 = v.Q(v.H), sw = 2 + 10*Math.sqrt(Q/q0);
+  if (hh > 0){ c.fillStyle = '#e3a92c'; c.beginPath(); c.moveTo(cx - sw/2, bot); c.lineTo(cx + sw/2, bot); c.lineTo(cx + sw*0.3, Hc - 8); c.lineTo(cx - sw*0.3, Hc - 8); c.closePath(); c.fill(); }
+  c.fillStyle = '#9a7b55'; c.fillRect(cx - 60, Hc - 8, 120, 8);
+  /* clock */
+  c.fillStyle = css('--ink'); c.font = '600 14px sans-serif';
+  c.fillText(`t = ${mmss(Math.min(t, v.Te))}`, 10, Hc - 58); c.fillText(`Q = ${(Q*1e6).toFixed(1)} mL/s`, 10, Hc - 38);
+  c.fillText(`dh/dt = ${(Q/(Math.PI*(v.R*v.s.r(Math.max(hh,1e-6)/v.H))**2)*1000*60).toFixed(1)} mm/min`, 10, Hc - 18);
+  if (hh <= 0){ c.fillStyle = css('--c'); c.fillText(T('流完了！','Empty!'), 10, Hc - 78); } }
+function drawH(){
+  const {ctx:c, w:W, h:Hc} = setup($('cH')), ml = 46, mt = 14, iw = W - ml - 14, ih = Hc - mt - 120;
+  const tmax = Math.max(...VS.map(v => v.Te))*1.02;
+  frame(c, ml, mt, iw, ih, tmax/60, 1, T('t（分）','t (min)'), 'h/H');
+  VS.forEach((v, i) => { const on = v.s.id === cur; c.strokeStyle = COL[i]; c.lineWidth = on ? 3.5 : 1.3; c.globalAlpha = on ? 1 : 0.6; c.beginPath();
+    for (let j = 0; j <= 200; j++){ const tt = v.Te*j/200, x = ml + tt/tmax*iw, y = mt + ih - v.hAt(tt)/v.H*ih; j ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); c.globalAlpha = 1; });
+  const v = VC, x = ml + Math.min(t, v.Te)/tmax*iw, y = mt + ih - v.hAt(t)/v.H*ih; c.fillStyle = COL[SH.findIndex(s => s.id === cur)]; c.beginPath(); c.arc(x, y, 6, 0, 2*Math.PI); c.fill();
+  c.font = '12px sans-serif'; VS.forEach((v, i) => { const col = i % 3, row = Math.floor(i/3), lx = ml + col*(iw/3), ly = Hc - 70 + row*20;
+    c.fillStyle = COL[i]; c.fillRect(lx, ly - 9, 14, 4); c.fillStyle = css('--ink'); c.fillText(T(v.s.zh, v.s.en), lx + 18, ly - 4); }); }
+function drawRace(tr){
+  const {ctx:c, w:W, h:Hc} = setup($('cRace')), n = VS.length, cw = W/n, bot = Hc - 70;
+  const rmaxs = VS.map(v => Math.max(...Array.from({length: 60}, (_, i) => v.s.r(i/59)))*v.R), sc = Math.min((bot - 30)/VS[0].H, Math.min(...rmaxs.map(r => cw*0.42/r)));
+  const order = VS.map((v, i) => [v.Te, i]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
+  VS.forEach((v, i) => { const cx = cw*(i + 0.5), hh = v.hAt(tr); drawVessel(c, v, cx, bot, sc, hh, {col: COL[i], lw: 2});
+    c.fillStyle = css('--ink'); c.font = '600 12px sans-serif'; c.textAlign = 'center'; c.fillText(T(v.s.zh, v.s.en), cx, bot + 20);
+    c.font = '12px sans-serif'; c.fillStyle = css('--muted'); c.fillText(mmss(v.Te), cx, bot + 38);
+    if (hh <= 0){ const rank = order.indexOf(i) + 1; c.font = '700 20px sans-serif'; c.fillStyle = rank === 1 ? '#d4a017' : rank === 2 ? '#8a96a3' : rank === 3 ? '#b0703a' : css('--muted'); c.fillText(rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '#' + rank, cx, bot - VS[0].H*sc - 6); }
+    c.textAlign = 'left'; });
+  c.fillStyle = css('--ink'); c.font = '600 14px sans-serif'; c.fillText(`t = ${mmss(tr)}`, 8, 18); }
+function drawT(){
+  const {ctx:c, w:W, h:Hc} = setup($('cT')), ml = 46, mt = 12, iw = W - ml - 14, ih = Hc - mt - 36;
+  const H = val('H')/100, V = val('V')/1000, a = Math.PI*(val('d')/1000)**2/4, k = Cd*a*Math.sqrt(2*g);
+  /* fixed volume: V = πR²H/(2n+1)  →  T = πR²√H/(k(2n+½)) = V(2n+1)/(√H k (2n+½)) */
+  const Tn = n => V*(2*n + 1)/(Math.sqrt(H)*k*(2*n + 0.5)), ymax = Tn(0)*1.05/60;
+  frame(c, ml, mt, iw, ih, 1.5, ymax, 'n', T('T（分）','T (min)'));
+  c.strokeStyle = css('--a'); c.lineWidth = 2.5; c.beginPath(); for (let j = 0; j <= 150; j++){ const n = 1.5*j/150, x = ml + n/1.5*iw, y = mt + ih - Tn(n)/60/ymax*ih; j ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+  const n = val('n'), x = ml + n/1.5*iw, y = mt + ih - Tn(n)/60/ymax*ih; c.fillStyle = css('--d'); c.beginPath(); c.arc(x, y, 6, 0, 2*Math.PI); c.fill();
+  const xq = ml + 0.25/1.5*iw; c.setLineDash([4,4]); c.strokeStyle = css('--muted'); c.beginPath(); c.moveTo(xq, mt); c.lineTo(xq, mt + ih); c.stroke(); c.setLineDash([]);
+  c.fillStyle = css('--muted'); c.font = '12px sans-serif'; c.fillText(T('n = ¼ 刻漏','n = ¼ clepsydra'), xq + 4, mt + 14);
+  c.fillText(T('n 大：茶集中在頂端，流得快','large n: tea sits high, drains fast'), ml + iw - 200, mt + ih - 8); }
+function loop(ts){ requestAnimationFrame(loop); const dt = last ? Math.min(0.05, (ts - last)/1000) : 0; last = ts;
+  if (!VC) return; if (playing) t += dt*val('spd'); if (t > VC.Te*1.08) t = 0;
+  drawTank(); drawH();
+  const tmax = Math.max(...VS.map(v => v.Te)); if (racing) rt0 += dt*val('spd'); drawRace(Math.min(rt0, tmax*1.01)); if (rt0 > tmax*1.05) racing = false; }
+for (const id of ['n','H','V','d','spd']) link(id, id + 'N', () => { drawStatic(); });
+$('play').onclick = () => playing = !playing; $('reset').onclick = () => t = 0;
+$('race').onclick = () => { racing = true; rt0 = 0; };
+function drawAll(){ drawStatic(); }
+window.addEventListener('resize', drawStatic);
+tex(); drawStatic(); requestAnimationFrame(loop);
+window.addEventListener('load', () => { tex(); drawStatic(); });
 </script>
 </body>
 </html>
