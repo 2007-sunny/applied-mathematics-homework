@@ -70,6 +70,8 @@ table.m th,table.m td{border:1px solid var(--line);padding:6px 8px;text-align:ce
   <p class="t" data-en="Starting from rest at \(\mathbf x(0)\), the solution is">從靜止、初始位移 \(\mathbf x(0)\) 出發，解為</p>
   <div class="eq">\[\mathbf x(t)=\sum_i c_i\,\mathbf v_i\cos\omega_i t,\qquad c_i=\frac{\mathbf v_i^{T}\mathsf M\,\mathbf x(0)}{\mathbf v_i^{T}\mathsf M\,\mathbf v_i}\]</div>
   <p class="t" data-en="The coefficients come from the mass-weighted projection, just like Fourier coefficients. The frequencies are generally incommensurate, so the motion of each atom looks irregular, while each mode coordinate is a clean cosine.">係數由加權投影得到，跟 Fourier 係數的算法一樣。頻率一般不成整數比，所以每個原子的運動看起來不規則，但每個模態座標都是乾淨的餘弦。</p>
+  <h3 class="t" data-en="⑤ Why CO₂ is a greenhouse gas">⑤ 為什麼 CO₂ 是溫室氣體</h3>
+  <p class="t" data-en="A molecule absorbs or emits infrared light only if the vibration changes its electric dipole moment. With partial charges \(-\delta,+2\delta,-\delta\), \(p=\delta(-x_1+2x_2-x_3)\). Mode 2 \((1,0,-1)\) gives \(p=0\): IR inactive. Mode 3 \((1,-2m/M,1)\) gives \(p=-2\delta(1+2m/M)\neq0\): IR active, near 4.3 μm. Together with the bending mode (15 μm, not in this 1D model), this is why CO₂ traps the infrared radiation of the Earth. Symmetry decides it: modes even under the swap \(x_1\leftrightarrow -x_3\) cannot carry a dipole.">分子只有在振動改變電偶極矩時，才會吸收或發射紅外線。部分電荷為 \(-\delta,+2\delta,-\delta\)，所以 \(p=\delta(-x_1+2x_2-x_3)\)。模態 2 \((1,0,-1)\) 給出 \(p=0\)：IR 不活性。模態 3 \((1,-2m/M,1)\) 給出 \(p=-2\delta(1+2m/M)\neq0\)：IR 活性，約 4.3 μm。再加上彎曲模態（15 μm，這個一維模型沒有），這就是 CO₂ 會攔住地球紅外輻射的原因。決定的是對稱性：在左右對調下對稱的模態，不可能帶偶極。</p>
 </section>
 
 <section class="card">
@@ -97,7 +99,7 @@ table.m th,table.m td{border:1px solid var(--line);padding:6px 8px;text-align:ce
 <section class="card">
   <h2 class="t" data-en="Animation and time plots">動畫與時間圖</h2>
   <div class="plots">
-    <div class="plot"><canvas id="anim" height="300"></canvas><p class="cap t" data-en="Top: the molecule (displacements exaggerated). Below: the shape of each mode, scaled by its coefficient cᵢ.">上：分子（位移放大顯示）。下：每個模態的形狀，按係數 cᵢ 縮放。</p></div>
+    <div class="plot" style="grid-column:1/-1"><canvas id="anim" height="460"></canvas><p class="cap t" data-en="Top: the molecule (displacements exaggerated, springs coloured red when stretched and blue when compressed). O carries δ−, C carries 2δ+; when the dipole oscillates, the molecule radiates (rings, dipole pattern ∝ sin²θ, no emission along the axis). Bottom: each mode on its own; brightness ∝ |cᵢ|.">上：分子（位移放大；彈簧拉長變紅、壓縮變藍）。O 帶 δ−、C 帶 2δ+；偶極振盪時分子向外輻射（波紋，偶極輻射 ∝ sin²θ，沿分子軸不發射）。下：三個模態各自振動，亮度 ∝ |cᵢ|。</p></div>
     <div class="plot"><canvas id="tp" height="300"></canvas><p class="cap t" data-en="Top: x₁, x₂, x₃ vs t. Bottom: mode coordinates cᵢ cos ωᵢt. The vertical line is the current time.">上：x₁、x₂、x₃ 對 t。下：模態座標 cᵢ cos ωᵢt。直線是目前時間。</p></div>
   </div>
 </section>
@@ -172,22 +174,61 @@ function table(){
     `<p class="muted">${T('加權正交檢查','Mass-weighted orthogonality')}：${K(String.raw`\mathbf v_1^{T}\mathsf M\mathbf v_2=${f(ortho(0,1))},\ \mathbf v_1^{T}\mathsf M\mathbf v_3=${f(ortho(0,2))},\ \mathbf v_2^{T}\mathsf M\mathbf v_3=${f(ortho(1,2))}`)}　` +
     `${K(String.raw`\omega_3/\omega_2=${f(S.modes[2].om/(S.modes[1].om||1))}`)}</p>`; }
 
+const pHist = [], trails = [[],[],[]];
+function ball(c, x, y, r, base){
+  const g = c.createRadialGradient(x - r*0.35, y - r*0.4, r*0.15, x, y, r);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, base); g.addColorStop(1, '#000000');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 2*Math.PI); c.fill(); }
+function coil(c, a, b, y, strain, w){
+  const n = 9, amp = 9*w, col = strain > 0 ? `rgb(${Math.round(120+135*Math.min(1,strain))},90,90)` : `rgb(90,${Math.round(110+60*Math.min(1,-strain))},${Math.round(140+115*Math.min(1,-strain))})`;
+  c.strokeStyle = Math.abs(strain) < 0.02 ? css('--muted') : col; c.lineWidth = 2.5*w; c.beginPath(); c.moveTo(a, y);
+  for (let i = 1; i <= 2*n; i++){ const x = a + (b-a)*i/(2*n); c.lineTo(x, y + (i === 2*n ? 0 : (i%2 ? -amp : amp))); } c.stroke(); }
+function molecule(c, cx, y, xs, gap, amp, w, glow){
+  const px = [cx - gap + xs[0]*amp, cx + xs[1]*amp, cx + gap + xs[2]*amp], rad = S.ms.map(mm => (10 + Math.sqrt(mm)*2.6)*w);
+  coil(c, px[0]+rad[0], px[1]-rad[1], y, (xs[1]-xs[0])*1.5, w); coil(c, px[1]+rad[1], px[2]-rad[2], y, (xs[2]-xs[1])*1.5, w);
+  if (glow){ c.shadowColor = glow; c.shadowBlur = 25*w; }
+  px.forEach((p, i) => ball(c, p, y, rad[i], i === 1 ? '#3b3f46' : '#e0453a')); c.shadowBlur = 0;
+  c.fillStyle = '#fff'; c.font = `700 ${Math.round(12*w)}px sans-serif`; c.textAlign = 'center';
+  px.forEach((p, i) => c.fillText(i === 1 ? 'C' : 'O', p, y + 4*w)); c.textAlign = 'left';
+  return px; }
+const dip = xs => -xs[0] + 2*xs[1] - xs[2];
 function drawAnim(){
-  const {ctx:c, w, h} = setup($('anim')), x = pos(t), gap = Math.min(w*0.28, 150), cx = w/2, amp = gap*0.35;
-  const cols = [css('--d'), css('--ink'), css('--d')], rad = S.ms.map(mm => 8 + Math.sqrt(mm)*2.2);
-  const drawRow = (y, xs, label, alpha) => {
-    const px = [cx-gap+xs[0]*amp, cx+xs[1]*amp, cx+gap+xs[2]*amp];
-    c.globalAlpha = alpha; c.strokeStyle = css('--muted'); c.lineWidth = 2;
-    for (let s = 0; s < 2; s++){ const a = px[s]+rad[s], b = px[s+1]-rad[s+1], n = 10; c.beginPath(); c.moveTo(a, y);
-      for (let i = 1; i < n; i++) c.lineTo(a+(b-a)*i/n, y + (i%2 ? -7 : 7)); c.lineTo(b, y); c.stroke(); }
-    px.forEach((p, i) => { c.fillStyle = cols[i]; c.beginPath(); c.arc(p, y, rad[i]*(alpha<1?0.6:1), 0, 2*Math.PI); c.fill();
-      if (alpha === 1){ c.fillStyle = css('--card'); c.font = '700 12px sans-serif'; c.textAlign = 'center'; c.fillText(i===1?'C':'O', p, y+4); } });
-    c.globalAlpha = 1; c.fillStyle = css('--muted'); c.font = '12px sans-serif'; c.textAlign = 'left'; if (label) c.fillText(label, 6, y-14); };
-  c.strokeStyle = css('--grid'); for (const p of [cx-gap, cx, cx+gap]){ c.beginPath(); c.moveTo(p, 10); c.lineTo(p, h-10); c.stroke(); }
-  drawRow(55, x, T('分子 x(t)','molecule x(t)'), 1);
-  const names = [T('模態 1 平移','mode 1 translation'), T('模態 2 對稱伸縮','mode 2 symmetric'), T('模態 3 反對稱伸縮','mode 3 antisymmetric')];
-  S.modes.forEach((md, i) => drawRow(135 + i*55, md.v.map(v => v*md.c*Math.cos(md.om*t)), names[i] + `  ω = ${f(md.om,2)}`, 0.85));
-  c.fillStyle = css('--muted'); c.fillText('t = ' + f(t,2), w-70, h-8);
+  const {ctx:c, w, h} = setup($('anim')), x = pos(t), cx = w/2, gap = Math.min(w*0.16, 130), amp = gap*0.45, my = 150;
+  /* dipole history → radiated rings (dipole pattern ∝ sin²θ, nothing along the axis) */
+  const p = dip(x); pHist.push([t, p]); while (pHist.length && pHist[0][0] < t - 6) pHist.shift(); if (pHist.length > 2 && pHist[pHist.length-2][0] > t) pHist.length = 0;
+  let pm = 0.05; S.modes.forEach(md => pm = Math.max(pm, Math.abs(dip(md.v.map(v => v*md.c))))); 
+  const vr = 70, Rmax = Math.hypot(w, my*1.4);
+  for (let i = 0; i < pHist.length; i += 3){ const [te, pe] = pHist[i], R = (t - te)*vr + 20; if (R > Rmax) continue;
+    const a0 = Math.min(1, Math.abs(pe)/pm)*0.8*Math.max(0, 1 - R/Rmax); if (a0 < 0.02) continue;
+    c.strokeStyle = pe > 0 ? '220,70,60' : '60,110,230'; c.lineWidth = 2;
+    for (let k = 0; k < 36; k++){ const th = k/36*2*Math.PI, s2 = Math.sin(th)**2; if (s2 < 0.05) continue;
+      c.strokeStyle = `rgba(${pe > 0 ? '220,70,60' : '60,110,230'},${a0*s2})`; c.beginPath(); c.arc(cx, my, R, th, th + 2*Math.PI/36); c.stroke(); } }
+  /* trails */
+  const px = [cx - gap + x[0]*amp, cx + x[1]*amp, cx + gap + x[2]*amp];
+  px.forEach((v, i) => { trails[i].push(v); if (trails[i].length > 40) trails[i].shift(); });
+  trails.forEach((tr, i) => tr.forEach((v, k) => { c.fillStyle = i === 1 ? `rgba(80,80,90,${k/tr.length*0.18})` : `rgba(224,69,58,${k/tr.length*0.18})`; c.beginPath(); c.arc(v, my, 16, 0, 2*Math.PI); c.fill(); }));
+  const radiating = Math.abs(p)/pm > 0.05;
+  molecule(c, cx, my, x, gap, amp, 1.25, radiating ? 'rgba(255,200,60,0.9)' : null);
+  /* dipole arrow */
+  const L = Math.max(-1, Math.min(1, p/pm))*gap*0.9;
+  if (Math.abs(L) > 3){ c.strokeStyle = css('--b'); c.fillStyle = css('--b'); c.lineWidth = 4; c.beginPath(); c.moveTo(cx, my + 58); c.lineTo(cx + L, my + 58); c.stroke();
+    c.beginPath(); c.moveTo(cx + L + Math.sign(L)*12, my + 58); c.lineTo(cx + L, my + 51); c.lineTo(cx + L, my + 65); c.closePath(); c.fill(); }
+  c.fillStyle = css('--b'); c.font = '600 13px sans-serif'; c.textAlign = 'center';
+  c.fillText(T('偶極矩 p = δ(−x₁ + 2x₂ − x₃)','dipole p = δ(−x₁ + 2x₂ − x₃)'), cx, my + 86);
+  c.fillStyle = radiating ? css('--d') : css('--muted'); c.font = '700 14px sans-serif';
+  c.fillText(radiating ? T('偶極在振盪 → 發射紅外線','dipole oscillates → emits infrared') : T('偶極恆為 0 → 不發光','dipole stays 0 → no light'), cx, 22); c.textAlign = 'left';
+  /* the three modes, each animated on its own; brightness ∝ |c_i| */
+  const names = [T('模態 1　平移','mode 1　translation'), T('模態 2　對稱伸縮','mode 2　symmetric stretch'), T('模態 3　反對稱伸縮','mode 3　antisymmetric stretch')];
+  const ir = [T('—','—'), T('IR 不活性','IR inactive'), T('IR 活性 ✦','IR active ✦')];
+  let cm = 1e-9; S.modes.forEach(md => cm = Math.max(cm, Math.abs(md.c)));
+  const cw3 = w/3, yy = h - 70;
+  S.modes.forEach((md, i) => { const share = Math.abs(md.c)/cm, xs = md.v.map(v => v*0.6*Math.cos(md.om*t)/Math.max(...md.v.map(Math.abs)));
+    c.globalAlpha = 0.25 + 0.75*share; c.fillStyle = css('--accent-bg'); c.fillRect(i*cw3 + 6, yy - 52, cw3 - 12, 116);
+    molecule(c, i*cw3 + cw3/2, yy, i === 0 ? [0.6*Math.cos(0.8*t),0.6*Math.cos(0.8*t),0.6*Math.cos(0.8*t)] : xs, Math.min(cw3*0.3, 60), 22, 0.65, i === 2 && share > 0.05 ? 'rgba(255,200,60,0.9)' : null);
+    c.globalAlpha = 1; c.fillStyle = css('--ink'); c.font = '600 12px sans-serif'; c.fillText(names[i], i*cw3 + 14, yy - 34);
+    c.fillStyle = css('--muted'); c.font = '12px sans-serif'; c.fillText(`ω = ${f(md.om,2)}　c = ${f(md.c,2)}`, i*cw3 + 14, yy + 44);
+    c.fillStyle = i === 2 ? css('--d') : css('--muted'); c.fillText(ir[i], i*cw3 + cw3 - 90, yy - 34); });
+  c.fillStyle = css('--muted'); c.font = '12px sans-serif'; c.fillText('t = ' + f(t,2), w - 70, 18);
 }
 function drawPlot(){
   const {ctx:g, w, h} = setup($('tp')), ml = 40, mr = 64, mt = 8, gap = 22, ih = (h-mt-gap-20)/2, iw = w-ml-mr;
