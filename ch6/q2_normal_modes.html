@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<!-- 作者：Claude Opus 5.5（應數 AI 作業 小考五 Ch6 Q2），20261221 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CO₂ 的正規模態：廣義本徵值問題</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1f2328;--muted:#5b6170;--line:#d9d7d0;--a:#2563c9;--b:#d9731a;--c:#1a9b6c;--d:#c23a6b;--grid:#ecebe6;--accent-bg:#eef3fb}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16181d;--card:#1f2229;--ink:#e7e9ee;--muted:#a2a8b5;--line:#343844;--a:#6ea2ff;--b:#ffa04d;--c:#45d19c;--d:#ff6f9f;--grid:#2a2e37;--accent-bg:#1c2738}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Segoe UI",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:1150px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.6rem;margin:.3em 0} h2{font-size:1.25rem;margin:.2em 0 .6em} h3{font-size:1.05rem;margin:1em 0 .4em}
+.tag{color:var(--muted);font-size:.9rem}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button{cursor:pointer} button:hover{border-color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;min-width:0;overflow-wrap:anywhere}
+.eq{background:var(--accent-bg);padding:4px 14px;border-radius:8px;margin:8px 0;overflow-x:auto}
+.muted{color:var(--muted)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;margin:10px 0}
+.ctrl label{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;gap:8px;align-items:center} .row input[type=range]{flex:1;min-width:0} .row input[type=number]{width:86px}
+.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.plot{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.plot .cap{font-size:.9rem;color:var(--muted);margin:4px 2px 0}
+canvas{width:100%;display:block}
+table.m{border-collapse:collapse;width:100%;font-size:.95rem;margin-top:10px}
+table.m th,table.m td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.scroll{overflow-x:auto}
+.katex{font-size:1.05em;position:relative}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="tag t" data-en="Applied Math AI Homework | Quiz 5 range Arfken Ch6 | Q2">應用數學 AI 作業｜小考五範圍 Arfken Ch6｜Q2</div>
+  <h1 class="t" data-en="Normal modes of CO₂: a generalized eigenvalue problem">CO₂ 的正規模態：廣義本徵值問題</h1></div>
+  <div class="btns"><button id="langBtn">English</button><button id="dlBtn" class="t" data-en="Download HTML">下載 HTML</button></div>
+</header>
+
+<section class="card">
+  <h2 class="t" data-en="Problem">題目</h2>
+  <p class="t" data-en="Model a linear CO₂ molecule as three masses on a line, O–C–O, with masses \(m, M, m\), joined by two springs of constant \(k\) (Arfken Example 6.5.2). Let \(x_1,x_2,x_3\) be the displacements from equilibrium. Find the normal-mode frequencies and mode shapes, and show that any motion is a superposition of them.">把直線型 CO₂ 分子看成一直線上的三個質點 O–C–O，質量 \(m, M, m\)，以兩條彈力常數 \(k\) 的彈簧相連（Arfken Example 6.5.2）。令 \(x_1,x_2,x_3\) 為離開平衡的位移。求正規模態 (normal mode) 的頻率與振動形狀，並說明任何運動都是它們的疊加。</p>
+</section>
+
+<section class="card">
+  <h2 class="t" data-en="Physical Principles">物理原理解析</h2>
+  <h3 class="t" data-en="① Equations of motion as a matrix">① 運動方程式寫成矩陣</h3>
+  <div class="eq">\[\underbrace{\begin{pmatrix}m&amp;0&amp;0\\0&amp;M&amp;0\\0&amp;0&amp;m\end{pmatrix}}_{\mathsf M}\ddot{\mathbf x}=-\underbrace{k\begin{pmatrix}1&amp;-1&amp;0\\-1&amp;2&amp;-1\\0&amp;-1&amp;1\end{pmatrix}}_{\mathsf K}\mathbf x\]</div>
+  <p class="t" data-en="Try \(\mathbf x=\mathbf v\cos\omega t\): every mass moves at the same frequency with fixed ratios. This gives the generalized eigenvalue problem">試 \(\mathbf x=\mathbf v\cos\omega t\)：所有質點以同一頻率、固定比例一起振動。代入得到廣義本徵值問題</p>
+  <div class="eq">\[\mathsf K\mathbf v=\omega^2\mathsf M\mathbf v\;\Longleftrightarrow\;\det(\mathsf K-\omega^2\mathsf M)=0\]</div>
+  <h3 class="t" data-en="② Turning it into a symmetric eigenproblem">② 化成對稱矩陣的本徵值問題</h3>
+  <p class="t" data-en="\(\mathsf M^{-1}\mathsf K\) is not symmetric, but with \(\mathbf w=\mathsf M^{1/2}\mathbf v\) the problem becomes \(\mathsf B\mathbf w=\omega^2\mathbf w\) with the symmetric \(\mathsf B=\mathsf M^{-1/2}\mathsf K\mathsf M^{-1/2}\). So the \(\omega^2\) are real and the \(\mathbf w\) are orthogonal; for the mode shapes this means \(\mathbf v_i^{T}\mathsf M\mathbf v_j=0\) (mass-weighted orthogonality).">\(\mathsf M^{-1}\mathsf K\) 不是對稱的，但令 \(\mathbf w=\mathsf M^{1/2}\mathbf v\)，問題變成 \(\mathsf B\mathbf w=\omega^2\mathbf w\)，其中 \(\mathsf B=\mathsf M^{-1/2}\mathsf K\mathsf M^{-1/2}\) 是對稱矩陣。所以 \(\omega^2\) 都是實數、\(\mathbf w\) 互相正交；換回振動形狀就是 \(\mathbf v_i^{T}\mathsf M\mathbf v_j=0\)（以質量加權的正交）。</p>
+  <h3 class="t" data-en="③ The three modes">③ 三個模態</h3>
+  <div class="scroll"><table class="m">
+    <tr><th class="t" data-en="Mode">模態</th><th>\(\omega^2\)</th><th>\(\mathbf v\)</th><th class="t" data-en="Picture">圖像</th></tr>
+    <tr><td>1</td><td>\(0\)</td><td>\((1,1,1)\)</td><td class="t" data-en="whole molecule translates; no spring stretched">整個分子平移，彈簧都沒被拉</td></tr>
+    <tr><td>2</td><td>\(k/m\)</td><td>\((1,0,-1)\)</td><td class="t" data-en="symmetric stretch: C stays still, the two O move oppositely">對稱伸縮：C 不動，兩個 O 反向</td></tr>
+    <tr><td>3</td><td>\(\dfrac{k}{m}\Big(1+\dfrac{2m}{M}\Big)\)</td><td>\((1,-2m/M,1)\)</td><td class="t" data-en="antisymmetric stretch: both O one way, C the other way">反對稱伸縮：兩個 O 同向，C 反向</td></tr>
+  </table></div>
+  <p class="t" data-en="\(\omega=0\) appears because \(\det\mathsf K=0\): there is no restoring force for a rigid translation. Mode 3 keeps the center of mass fixed, \(m\cdot1+M\cdot(-2m/M)+m\cdot1=0\). For real CO₂ (\(m=16, M=12\)) the ratio is \(\omega_3/\omega_2=\sqrt{1+32/12}\approx1.91\); the measured infrared bands are about 2349 and 1388 cm⁻¹, ratio 1.69, because the real molecule is not just two springs.">\(\omega=0\) 是因為 \(\det\mathsf K=0\)：整體平移沒有恢復力。模態 3 讓質心不動：\(m\cdot1+M\cdot(-2m/M)+m\cdot1=0\)。真實 CO₂（\(m=16, M=12\)）的比值是 \(\omega_3/\omega_2=\sqrt{1+32/12}\approx1.91\)；實測紅外光譜約 2349 與 1388 cm⁻¹，比值 1.69，因為真實分子不只兩條彈簧。</p>
+  <h3 class="t" data-en="④ Any motion is a superposition">④ 任何運動都是疊加</h3>
+  <p class="t" data-en="Starting from rest at \(\mathbf x(0)\), the solution is">從靜止、初始位移 \(\mathbf x(0)\) 出發，解為</p>
+  <div class="eq">\[\mathbf x(t)=\sum_i c_i\,\mathbf v_i\cos\omega_i t,\qquad c_i=\frac{\mathbf v_i^{T}\mathsf M\,\mathbf x(0)}{\mathbf v_i^{T}\mathsf M\,\mathbf v_i}\]</div>
+  <p class="t" data-en="The coefficients come from the mass-weighted projection, just like Fourier coefficients. The frequencies are generally incommensurate, so the motion of each atom looks irregular, while each mode coordinate is a clean cosine.">係數由加權投影得到，跟 Fourier 係數的算法一樣。頻率一般不成整數比，所以每個原子的運動看起來不規則，但每個模態座標都是乾淨的餘弦。</p>
+</section>
+
+<section class="card">
+  <h2 class="t" data-en="Interactive: parameters">互動：參數</h2>
+  <div class="ctrl">
+    <label><span class="t" data-en="Outer mass \(m\) (O)">外側質量 \(m\)（O）</span><div class="row"><input type="range" id="m" min="1" max="30" step="0.5" value="16"><input type="number" id="mN" min="1" max="30" step="0.5" value="16"></div></label>
+    <label><span class="t" data-en="Center mass \(M\) (C)">中間質量 \(M\)（C）</span><div class="row"><input type="range" id="M" min="1" max="60" step="0.5" value="12"><input type="number" id="MN" min="1" max="60" step="0.5" value="12"></div></label>
+    <label><span class="t" data-en="Spring constant \(k\)">彈力常數 \(k\)</span><div class="row"><input type="range" id="k" min="1" max="100" step="1" value="40"><input type="number" id="kN" min="1" max="100" step="1" value="40"></div></label>
+  </div>
+  <h3 class="t" data-en="Initial displacements (released from rest)">初始位移（從靜止釋放）</h3>
+  <div class="ctrl">
+    <label><span>\(x_1(0)\)</span><div class="row"><input type="range" id="x1" min="-1" max="1" step="0.05" value="0.6"><input type="number" id="x1N" min="-1" max="1" step="0.05" value="0.6"></div></label>
+    <label><span>\(x_2(0)\)</span><div class="row"><input type="range" id="x2" min="-1" max="1" step="0.05" value="0"><input type="number" id="x2N" min="-1" max="1" step="0.05" value="0"></div></label>
+    <label><span>\(x_3(0)\)</span><div class="row"><input type="range" id="x3" min="-1" max="1" step="0.05" value="0.2"><input type="number" id="x3N" min="-1" max="1" step="0.05" value="0.2"></div></label>
+  </div>
+  <div class="btns">
+    <button data-mode="1" class="t" data-en="Excite mode 2 only">只激發模態 2</button>
+    <button data-mode="2" class="t" data-en="Excite mode 3 only">只激發模態 3</button>
+    <button data-pre="co2" class="t" data-en="Real CO₂ (16, 12)">真實 CO₂（16, 12）</button>
+    <button id="play" class="t" data-en="Pause / Play">暫停 / 播放</button>
+  </div>
+  <div id="modeTab"></div>
+</section>
+
+<section class="card">
+  <h2 class="t" data-en="Animation and time plots">動畫與時間圖</h2>
+  <div class="plots">
+    <div class="plot"><canvas id="anim" height="300"></canvas><p class="cap t" data-en="Top: the molecule (displacements exaggerated). Below: the shape of each mode, scaled by its coefficient cᵢ.">上：分子（位移放大顯示）。下：每個模態的形狀，按係數 cᵢ 縮放。</p></div>
+    <div class="plot"><canvas id="tp" height="300"></canvas><p class="cap t" data-en="Top: x₁, x₂, x₃ vs t. Bottom: mode coordinates cᵢ cos ωᵢt. The vertical line is the current time.">上：x₁、x₂、x₃ 對 t。下：模態座標 cᵢ cos ωᵢt。直線是目前時間。</p></div>
+  </div>
+</section>
+</div>
+
+<script>
+function tex(){ if (window.renderMathInElement) renderMathInElement(document.body, {
+  delimiters:[{left:'\\[', right:'\\]', display:true}, {left:'\\(', right:'\\)', display:false}],
+  ignoredTags:['script','noscript','style','textarea','option','select'], throwOnError:false}); }
+const K = (s, d) => window.katex ? katex.renderToString(s, {throwOnError:false, displayMode:!!d}) : s;
+let lang = 'zh';
+const T = (zh, en) => lang === 'zh' ? zh : en;
+document.querySelectorAll('.t').forEach(el => { el.dataset.zh = el.innerHTML; });
+function setLang(l){ lang = l; document.documentElement.lang = l === 'zh' ? 'zh-Hant' : 'en';
+  document.querySelectorAll('.t').forEach(el => { el.innerHTML = l === 'zh' ? el.dataset.zh : el.dataset.en; });
+  document.getElementById('langBtn').textContent = l === 'zh' ? 'English' : '中文';
+  tex(); update(); }
+document.getElementById('langBtn').onclick = () => setLang(lang === 'zh' ? 'en' : 'zh');
+document.getElementById('dlBtn').onclick = () => {
+  fetch(location.href).then(r => r.text()).catch(() => null).then(src => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([src || '<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'}));
+    a.download = 'q2_normal_modes.html'; a.click(); }); };
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function setup(cv){
+  if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.dataset.h;
+  cv.width = w*dpr; cv.height = h*dpr; cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  return {ctx, w, h}; }
+const $ = id => document.getElementById(id), val = id => +$(id).value;
+function link(r, n, cb){ const R = $(r), N = $(n);
+  R.oninput = () => { N.value = R.value; cb(); };
+  N.onchange = () => { const v = Math.min(+N.max, Math.max(+N.min, +N.value || 0)); N.value = v; R.value = v; cb(); }; }
+function setv(id, v){ $(id).value = v; $(id+'N').value = +(+v).toFixed(3); }
+const f = (v, d=3) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(d).replace('-', '−');
+
+/* Jacobi eigen-solver for a symmetric n×n matrix */
+function jacobi(A){
+  const n = A.length, a = A.map(r => r.slice()), V = a.map((r,i) => r.map((_,j) => +(i===j)));
+  for (let sweep = 0; sweep < 60; sweep++){
+    let off = 0; for (let i = 0; i < n; i++) for (let j = i+1; j < n; j++) off += a[i][j]*a[i][j];
+    if (off < 1e-22) break;
+    for (let p = 0; p < n; p++) for (let q = p+1; q < n; q++){
+      if (Math.abs(a[p][q]) < 1e-15) continue;
+      const th = (a[q][q]-a[p][p])/(2*a[p][q]), t = Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1)), c = 1/Math.sqrt(t*t+1), s = t*c;
+      for (let k = 0; k < n; k++){ const akp = a[k][p], akq = a[k][q]; a[k][p] = c*akp - s*akq; a[k][q] = s*akp + c*akq; }
+      for (let k = 0; k < n; k++){ const apk = a[p][k], aqk = a[q][k]; a[p][k] = c*apk - s*aqk; a[q][k] = s*apk + c*aqk; }
+      for (let k = 0; k < n; k++){ const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c*vkp - s*vkq; V[k][q] = s*vkp + c*vkq; } } }
+  const idx = [...Array(n).keys()].sort((i,j) => a[i][i]-a[j][j]);
+  return idx.map(i => ({val: a[i][i], vec: V.map(r => r[i])})); }
+
+let S = null, t = 0, playing = true, last = 0;
+function solve(){
+  const m = val('m'), M = val('M'), k = val('k'), ms = [m, M, m], sq = ms.map(Math.sqrt);
+  const Km = [[k,-k,0],[-k,2*k,-k],[0,-k,k]], B = Km.map((r,i) => r.map((v,j) => v/(sq[i]*sq[j])));
+  const x0 = [val('x1'), val('x2'), val('x3')];
+  const modes = jacobi(B).map(e => {
+    const w2 = Math.max(0, e.val), v = e.vec.map((wi,i) => wi/sq[i]);
+    const mx = v.reduce((A,b) => Math.abs(b) > Math.abs(A) ? b : A, 0); const vn = v.map(x => x/mx);
+    const num = vn.reduce((s,vi,i) => s + vi*ms[i]*x0[i], 0), den = vn.reduce((s,vi,i) => s + vi*ms[i]*vi, 0);
+    return {w2, om: Math.sqrt(w2), v: vn, c: num/den}; });
+  const th = [0, k/m, k/m*(1+2*m/M)];
+  return {m, M, k, ms, modes, th, x0}; }
+const pos = (tt) => [0,1,2].map(i => S.modes.reduce((s,md) => s + md.c*md.v[i]*Math.cos(md.om*tt), 0));
+
+function table(){
+  const ortho = (i,j) => S.modes[i].v.reduce((s,vi,n) => s + vi*S.ms[n]*S.modes[j].v[n], 0);
+  const rows = S.modes.map((md, i) => `<tr><td>${i+1}</td><td>${f(md.w2)}</td><td>${f(S.th[i])}</td><td>${f(md.om)}</td><td>(${md.v.map(x => f(x,2)).join(', ')})</td><td>${f(md.c)}</td></tr>`).join('');
+  $('modeTab').innerHTML = `<div class="scroll"><table class="m"><tr><th>${T('模態','Mode')}</th><th>${K('\\omega^2')} ${T('數值','numeric')}</th><th>${K('\\omega^2')} ${T('理論','theory')}</th><th>${K('\\omega')}</th><th>${K('\\mathbf v')}</th><th>${K('c_i')}</th></tr>${rows}</table></div>` +
+    `<p class="muted">${T('加權正交檢查','Mass-weighted orthogonality')}：${K(String.raw`\mathbf v_1^{T}\mathsf M\mathbf v_2=${f(ortho(0,1))},\ \mathbf v_1^{T}\mathsf M\mathbf v_3=${f(ortho(0,2))},\ \mathbf v_2^{T}\mathsf M\mathbf v_3=${f(ortho(1,2))}`)}　` +
+    `${K(String.raw`\omega_3/\omega_2=${f(S.modes[2].om/(S.modes[1].om||1))}`)}</p>`; }
+
+function drawAnim(){
+  const {ctx:c, w, h} = setup($('anim')), x = pos(t), gap = Math.min(w*0.28, 150), cx = w/2, amp = gap*0.35;
+  const cols = [css('--d'), css('--ink'), css('--d')], rad = S.ms.map(mm => 8 + Math.sqrt(mm)*2.2);
+  const drawRow = (y, xs, label, alpha) => {
+    const px = [cx-gap+xs[0]*amp, cx+xs[1]*amp, cx+gap+xs[2]*amp];
+    c.globalAlpha = alpha; c.strokeStyle = css('--muted'); c.lineWidth = 2;
+    for (let s = 0; s < 2; s++){ const a = px[s]+rad[s], b = px[s+1]-rad[s+1], n = 10; c.beginPath(); c.moveTo(a, y);
+      for (let i = 1; i < n; i++) c.lineTo(a+(b-a)*i/n, y + (i%2 ? -7 : 7)); c.lineTo(b, y); c.stroke(); }
+    px.forEach((p, i) => { c.fillStyle = cols[i]; c.beginPath(); c.arc(p, y, rad[i]*(alpha<1?0.6:1), 0, 2*Math.PI); c.fill();
+      if (alpha === 1){ c.fillStyle = css('--card'); c.font = '700 12px sans-serif'; c.textAlign = 'center'; c.fillText(i===1?'C':'O', p, y+4); } });
+    c.globalAlpha = 1; c.fillStyle = css('--muted'); c.font = '12px sans-serif'; c.textAlign = 'left'; if (label) c.fillText(label, 6, y-14); };
+  c.strokeStyle = css('--grid'); for (const p of [cx-gap, cx, cx+gap]){ c.beginPath(); c.moveTo(p, 10); c.lineTo(p, h-10); c.stroke(); }
+  drawRow(55, x, T('分子 x(t)','molecule x(t)'), 1);
+  const names = [T('模態 1 平移','mode 1 translation'), T('模態 2 對稱伸縮','mode 2 symmetric'), T('模態 3 反對稱伸縮','mode 3 antisymmetric')];
+  S.modes.forEach((md, i) => drawRow(135 + i*55, md.v.map(v => v*md.c*Math.cos(md.om*t)), names[i] + `  ω = ${f(md.om,2)}`, 0.85));
+  c.fillStyle = css('--muted'); c.fillText('t = ' + f(t,2), w-70, h-8);
+}
+function drawPlot(){
+  const {ctx:g, w, h} = setup($('tp')), ml = 40, mr = 64, mt = 8, gap = 22, ih = (h-mt-gap-20)/2, iw = w-ml-mr;
+  const om2 = S.modes[1].om || 1, Tw = 4*2*Math.PI/om2, t0 = Math.max(0, t - Tw*0.8);
+  let A = 0.2; S.x0.forEach(v => A = Math.max(A, Math.abs(v))); S.modes.forEach(md => md.v.forEach(v => A = Math.max(A, Math.abs(v*md.c)))); A *= 1.15;
+  const X = tt => ml + (tt-t0)/Tw*iw;
+  const panel = (top, fns) => { const Y = v => top + ih/2 - v/A*ih/2;
+    g.strokeStyle = css('--grid'); g.lineWidth = 1; g.strokeRect(ml, top, iw, ih); g.beginPath(); g.moveTo(ml, Y(0)); g.lineTo(ml+iw, Y(0)); g.stroke();
+    g.fillStyle = css('--muted'); g.font = '12px sans-serif'; g.fillText(f(A,2), 4, top+10); g.fillText(f(-A,2), 4, top+ih);
+    fns.forEach(([fn, col, nm], j) => { g.strokeStyle = col; g.lineWidth = 2; g.beginPath();
+      for (let i = 0; i <= 400; i++){ const tt = t0 + Tw*i/400, v = fn(tt); i ? g.lineTo(X(tt), Y(v)) : g.moveTo(X(tt), Y(v)); } g.stroke();
+      g.fillStyle = col; g.fillText(nm, ml+iw+6, top+14+j*16); }); };
+  panel(mt, [[tt => pos(tt)[0], css('--d'), 'x₁'], [tt => pos(tt)[1], css('--ink'), 'x₂'], [tt => pos(tt)[2], css('--b'), 'x₃']]);
+  const mc = [css('--muted'), css('--a'), css('--c')];
+  panel(mt+ih+gap, S.modes.map((md, i) => [tt => md.c*Math.cos(md.om*tt), mc[i], T('模態','mode ')+(i+1)]));
+  g.strokeStyle = css('--ink'); g.lineWidth = 1; g.beginPath(); g.moveTo(X(t), mt); g.lineTo(X(t), h-20); g.stroke();
+  g.fillStyle = css('--muted'); g.fillText('t →', ml+iw-20, h-4);
+}
+function update(){ S = solve(); table(); drawAnim(); drawPlot(); }
+function reset(){ t = 0; update(); }
+for (const id of ['m','M','k']) link(id, id+'N', update);
+for (const id of ['x1','x2','x3']) link(id, id+'N', reset);
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { const md = S.modes[+b.dataset.mode], s = 0.8/Math.max(...md.v.map(Math.abs));
+  ['x1','x2','x3'].forEach((id, i) => setv(id, md.v[i]*s)); reset(); });
+document.querySelector('[data-pre=co2]').onclick = () => { setv('m', 16); setv('M', 12); update(); };
+$('play').onclick = () => { playing = !playing; };
+function tick(ts){ const dt = last ? Math.min(0.05, (ts-last)/1000) : 0; last = ts;
+  if (playing && S){ t += dt; drawAnim(); drawPlot(); } requestAnimationFrame(tick); }
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(update, 150); });
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', update);
+tex(); update(); requestAnimationFrame(tick);
+window.addEventListener('load', () => { tex(); update(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<!-- 作者：Claude Opus 5.5（應數 AI 作業 小考五 Ch6 Q1），20261221 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本徵向量就是主軸：橢圓盆地與彈性膜</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1f2328;--muted:#5b6170;--line:#d9d7d0;--a:#2563c9;--b:#d9731a;--c:#1a9b6c;--d:#c23a6b;--grid:#ecebe6;--accent-bg:#eef3fb}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16181d;--card:#1f2229;--ink:#e7e9ee;--muted:#a2a8b5;--line:#343844;--a:#6ea2ff;--b:#ffa04d;--c:#45d19c;--d:#ff6f9f;--grid:#2a2e37;--accent-bg:#1c2738}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Segoe UI",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:1150px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.6rem;margin:.3em 0} h2{font-size:1.25rem;margin:.2em 0 .6em} h3{font-size:1.05rem;margin:1em 0 .4em}
+.tag{color:var(--muted);font-size:.9rem}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button{cursor:pointer} button:hover{border-color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;min-width:0;overflow-wrap:anywhere}
+.eq{background:var(--accent-bg);padding:4px 14px;border-radius:8px;margin:8px 0;overflow-x:auto}
+.muted{color:var(--muted)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;margin:10px 0}
+.ctrl label{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;gap:8px;align-items:center} .row input[type=range]{flex:1;min-width:0} .row input[type=number]{width:86px}
+.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.plot{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.plot .cap{font-size:.9rem;color:var(--muted);margin:4px 2px 0}
+canvas{width:100%;display:block;touch-action:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.stat{background:var(--accent-bg);border-radius:8px;padding:8px 12px;overflow-x:auto}
+.warn{color:var(--d);font-weight:700}
+.katex{font-size:1.05em;position:relative}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="tag t" data-en="Applied Math AI Homework | Quiz 5 range Arfken Ch6 | Q1">應用數學 AI 作業｜小考五範圍 Arfken Ch6｜Q1</div>
+  <h1 class="t" data-en="Eigenvectors are the principal axes">本徵向量就是主軸</h1></div>
+  <div class="btns"><button id="langBtn">English</button><button id="dlBtn" class="t" data-en="Download HTML">下載 HTML</button></div>
+</header>
+
+<section class="card">
+  <h2 class="t" data-en="Problem">題目</h2>
+  <p class="t" data-en="A real symmetric matrix \(A=\begin{pmatrix}p&amp;q\\q&amp;r\end{pmatrix}\) appears in two physical settings (Arfken §6.2 preliminary example; Kreyszig's elastic membrane):">一個實對稱矩陣 \(A=\begin{pmatrix}p&amp;q\\q&amp;r\end{pmatrix}\) 出現在兩個物理情境（Arfken §6.2 的引導例題、Kreyszig 的彈性膜）：</p>
+  <ol>
+    <li class="t" data-en="<b>Elastic membrane</b>: a point \(\mathbf x\) on the unit circle is moved to \(\mathbf y=A\mathbf x\). Which directions are only stretched, not rotated?"><b>彈性膜伸展</b>：單位圓上的點 \(\mathbf x\) 被拉到 \(\mathbf y=A\mathbf x\)。哪些方向只被拉長、不被轉動？</li>
+    <li class="t" data-en="<b>Elliptic basin</b>: a particle in the potential \(V=\tfrac12\mathbf x^{T}A\mathbf x\) is released from rest. From which points does it slide straight to the origin and oscillate in one dimension?"><b>橢圓盆地</b>：質點在位勢 \(V=\tfrac12\mathbf x^{T}A\mathbf x\) 中從靜止釋放。從哪些位置釋放，它會直直滑向原點、做一維振盪？</li>
+  </ol>
+  <p class="t" data-en="Find the eigenvalues and eigenvectors of \(A\), check \(\operatorname{tr}A=\sum\lambda\), \(\det A=\prod\lambda\), and show that \(U^{T}AU\) is diagonal.">求 \(A\) 的本徵值與本徵向量，驗算 \(\operatorname{tr}A=\sum\lambda\)、\(\det A=\prod\lambda\)，並說明 \(U^{T}AU\) 為對角矩陣。</p>
+</section>
+
+<section class="card">
+  <h2 class="t" data-en="Physical Principles">物理原理解析</h2>
+  <h3 class="t" data-en="① Both questions are the same equation">① 兩個問題其實是同一條方程式</h3>
+  <p class="t" data-en="“Only stretched, not rotated” means \(A\mathbf x\parallel\mathbf x\). In the basin the force is \(\mathbf F=-\nabla V=-A\mathbf x\); “slides straight to the origin” means \(\mathbf F\parallel\mathbf x\). Both are">「只拉長不轉動」就是 \(A\mathbf x\parallel\mathbf x\)。盆地裡的力是 \(\mathbf F=-\nabla V=-A\mathbf x\)，「直直滑向原點」就是 \(\mathbf F\parallel\mathbf x\)。兩者都是</p>
+  <div class="eq">\[A\mathbf x=\lambda\mathbf x\;\Longleftrightarrow\;\det(A-\lambda I)=\lambda^2-(p+r)\lambda+(pr-q^2)=0\]</div>
+  <div class="eq">\[\lambda_\pm=\frac{p+r}{2}\pm\sqrt{\Big(\frac{p-r}{2}\Big)^2+q^2},\qquad \tan 2\theta=\frac{2q}{p-r}\]</div>
+  <p class="t" data-en="\(\lambda\) is the stretch factor of the membrane, and in the basin it is the effective spring constant along that axis (Hooke's law \(F=-\lambda s\)), so the oscillation frequency is \(\omega=\sqrt{\lambda/m}\).">\(\lambda\) 在膜上是伸長倍率；在盆地裡是沿該軸的有效彈力常數（虎克定律 \(F=-\lambda s\)），所以振盪頻率是 \(\omega=\sqrt{\lambda/m}\)。</p>
+  <h3 class="t" data-en="② Why symmetric matrices have perpendicular axes">② 為什麼對稱矩陣的主軸互相垂直</h3>
+  <p class="t" data-en="If \(A\mathbf u_1=\lambda_1\mathbf u_1\) and \(A\mathbf u_2=\lambda_2\mathbf u_2\), then \(\lambda_1\mathbf u_2^{T}\mathbf u_1=\mathbf u_2^{T}A\mathbf u_1=(A\mathbf u_2)^{T}\mathbf u_1=\lambda_2\mathbf u_2^{T}\mathbf u_1\). With \(\lambda_1\neq\lambda_2\), \(\mathbf u_1\perp\mathbf u_2\). This is the real version of the Hermitian theorem in §6.3: real eigenvalues, orthogonal eigenvectors.">若 \(A\mathbf u_1=\lambda_1\mathbf u_1\)、\(A\mathbf u_2=\lambda_2\mathbf u_2\)，則 \(\lambda_1\mathbf u_2^{T}\mathbf u_1=\mathbf u_2^{T}A\mathbf u_1=(A\mathbf u_2)^{T}\mathbf u_1=\lambda_2\mathbf u_2^{T}\mathbf u_1\)。\(\lambda_1\neq\lambda_2\) 時只能 \(\mathbf u_1\perp\mathbf u_2\)。這就是 §6.3 Hermitian 定理的實數版：本徵值為實數、本徵向量正交。</p>
+  <h3 class="t" data-en="③ Diagonalization = changing to the principal-axis coordinates">③ 對角化 = 換到主軸座標</h3>
+  <p class="t" data-en="Put the normalized eigenvectors into the columns of \(U=(\mathbf u_+\;\mathbf u_-)\), a rotation by \(\theta\). With \(\mathbf x=U\mathbf s\):">把歸一化的本徵向量排成 \(U=(\mathbf u_+\;\mathbf u_-)\)，它是轉 \(\theta\) 角的旋轉矩陣。令 \(\mathbf x=U\mathbf s\)：</p>
+  <div class="eq">\[U^{T}AU=\begin{pmatrix}\lambda_+&amp;0\\0&amp;\lambda_-\end{pmatrix},\qquad V=\tfrac12(\lambda_+s_+^2+\lambda_-s_-^2),\qquad \ddot s_\pm=-\lambda_\pm s_\pm\]</div>
+  <p class="t" data-en="The \(xy\) cross term disappears, and the motion splits into two independent oscillators. A general release point mixes both with different frequencies, so the trajectory is a Lissajous-like curve; only on an axis does one mode survive and the path stays straight. If \(\lambda_-\lt 0\), that axis is a saddle direction and the particle runs away.">\(xy\) 交叉項消失，運動拆成兩個獨立的振子。一般的釋放點兩種都有、頻率不同，軌跡是類似 Lissajous 的曲線；只有在主軸上只剩一個模態，路徑才是直線。若 \(\lambda_-\lt 0\)，該軸是鞍點方向，質點會跑掉。</p>
+</section>
+
+<section class="card">
+  <h2 class="t" data-en="Interactive: set the matrix">互動：設定矩陣</h2>
+  <div class="ctrl">
+    <label><span>\(p=A_{11}\)</span><div class="row"><input type="range" id="p" min="-2" max="8" step="0.05" value="2"><input type="number" id="pN" min="-2" max="8" step="0.05" value="2"></div></label>
+    <label><span>\(q=A_{12}=A_{21}\)</span><div class="row"><input type="range" id="q" min="-4" max="4" step="0.01" value="-2.24"><input type="number" id="qN" min="-4" max="4" step="0.01" value="-2.24"></div></label>
+    <label><span>\(r=A_{22}\)</span><div class="row"><input type="range" id="r" min="-2" max="8" step="0.05" value="6"><input type="number" id="rN" min="-2" max="8" step="0.05" value="6"></div></label>
+  </div>
+  <div class="btns">
+    <button data-pre="0" class="t" data-en="Arfken basin (λ = 1, 7)">Arfken 盆地（λ = 1, 7）</button>
+    <button data-pre="1" class="t" data-en="Kreyszig membrane (λ = 8, 2)">Kreyszig 彈性膜（λ = 8, 2）</button>
+    <button data-pre="2" class="t" data-en="Degenerate (λ₁ = λ₂)">簡併（λ₁ = λ₂）</button>
+    <button data-pre="3" class="t" data-en="Saddle (λ &lt; 0)">鞍點（λ &lt; 0）</button>
+  </div>
+  <div class="stats">
+    <div class="stat" id="sEig"></div>
+    <div class="stat" id="sChk"></div>
+    <div class="stat" id="sDiag"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="t" data-en="Module 1: elastic membrane y = Ax">模組 1：彈性膜 y = Ax</h2>
+  <div class="ctrl">
+    <label><span class="t" data-en="Direction of probe x (degrees)">探針 x 的方向（度）</span><div class="row"><input type="range" id="ang" min="0" max="360" step="1" value="20"><input type="number" id="angN" min="0" max="360" step="1" value="20"></div></label>
+  </div>
+  <div class="plots">
+    <div class="plot"><canvas id="c1" height="380"></canvas><p class="cap t" data-en="Gray: unit circle → ellipse. Thin arrows: x → Ax. Dashed: eigen-directions. Drag on the picture to move the probe.">灰色：單位圓 → 橢圓。細箭頭：x → Ax。虛線：本徵方向。在圖上拖動可移動探針。</p></div>
+    <div class="plot"><canvas id="c2" height="380"></canvas><p class="cap t" data-en="Angle between x and Ax as the probe goes around. It hits 0° or 180° exactly at the eigen-directions.">探針繞一圈時，x 與 Ax 的夾角。夾角歸零（或 180°）的位置正好是本徵方向。</p></div>
+  </div>
+  <div id="probe" class="muted" style="margin-top:8px"></div>
+</section>
+
+<section class="card">
+  <h2 class="t" data-en="Module 2: elliptic basin V = ½ xᵀAx">模組 2：橢圓盆地 V = ½ xᵀAx</h2>
+  <div class="ctrl">
+    <label><span class="t" data-en="Release point x₀">釋放點 x₀</span><div class="row"><input type="range" id="x0" min="-3" max="3" step="0.05" value="2.5"><input type="number" id="x0N" min="-3" max="3" step="0.05" value="2.5"></div></label>
+    <label><span class="t" data-en="Release point y₀">釋放點 y₀</span><div class="row"><input type="range" id="y0" min="-3" max="3" step="0.05" value="-0.6"><input type="number" id="y0N" min="-3" max="3" step="0.05" value="-0.6"></div></label>
+    <label><span class="t" data-en="Simulated time T">模擬時間 T</span><div class="row"><input type="range" id="Tm" min="2" max="40" step="1" value="15"><input type="number" id="TmN" min="2" max="40" step="1" value="15"></div></label>
+  </div>
+  <div class="btns"><button id="onAx1" class="t" data-en="Release on axis u₊">放在主軸 u₊ 上</button><button id="onAx2" class="t" data-en="Release on axis u₋">放在主軸 u₋ 上</button></div>
+  <div class="plots" style="margin-top:10px">
+    <div class="plot"><canvas id="c3" height="380"></canvas><p class="cap t" data-en="Contours of V, the trajectory (m = 1), and the principal axes. Click on the picture to choose a release point.">V 的等高線、軌跡（m = 1）與主軸。點圖可選釋放點。</p></div>
+    <div class="plot"><canvas id="c4" height="380"></canvas><p class="cap t" data-en="Top: x(t), y(t) are messy. Bottom: the principal-axis coordinates s₊(t), s₋(t) are each a pure cosine.">上：x(t)、y(t) 看起來很亂。下：主軸座標 s₊(t)、s₋(t) 各自是單純的餘弦。</p></div>
+  </div>
+  <div id="basin" class="muted" style="margin-top:8px"></div>
+</section>
+</div>
+
+<script>
+function tex(el){ if (window.renderMathInElement) renderMathInElement(el||document.body, {
+  delimiters:[{left:'\\[', right:'\\]', display:true}, {left:'\\(', right:'\\)', display:false}],
+  ignoredTags:['script','noscript','style','textarea','option','select'], throwOnError:false}); }
+const K = (s, d) => window.katex ? katex.renderToString(s, {throwOnError:false, displayMode:!!d}) : s;
+
+let lang = 'zh';
+const T = (zh, en) => lang === 'zh' ? zh : en;
+document.querySelectorAll('.t').forEach(el => { el.dataset.zh = el.innerHTML; });
+function setLang(l){ lang = l; document.documentElement.lang = l === 'zh' ? 'zh-Hant' : 'en';
+  document.querySelectorAll('.t').forEach(el => { el.innerHTML = l === 'zh' ? el.dataset.zh : el.dataset.en; });
+  document.getElementById('langBtn').textContent = l === 'zh' ? 'English' : '中文';
+  tex(); drawAll(); }
+document.getElementById('langBtn').onclick = () => setLang(lang === 'zh' ? 'en' : 'zh');
+document.getElementById('dlBtn').onclick = () => {
+  fetch(location.href).then(r => r.text()).catch(() => null).then(src => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([src || '<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'}));
+    a.download = 'q1_principal_axes.html'; a.click(); }); };
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function setup(cv){
+  if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.dataset.h;
+  cv.width = w*dpr; cv.height = h*dpr; cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  return {ctx, w, h}; }
+const $ = id => document.getElementById(id);
+function link(r, n, cb){ const R = $(r), N = $(n);
+  R.oninput = () => { N.value = R.value; cb(); };
+  N.onchange = () => { const v = Math.min(+N.max, Math.max(+N.min, +N.value || 0)); N.value = v; R.value = v; cb(); }; }
+function setv(id, v){ $(id).value = v; $(id+'N').value = +(+v).toFixed(3); }
+const val = id => +$(id).value;
+const f = (v, d=3) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(d).replace('-', '−');
+
+function eig(){
+  const p = val('p'), q = val('q'), r = val('r');
+  const m = (p+r)/2, s = Math.hypot((p-r)/2, q), th = 0.5*Math.atan2(2*q, p-r);
+  return {p, q, r, lp: m+s, lm: m-s, th, u1:[Math.cos(th), Math.sin(th)], u2:[-Math.sin(th), Math.cos(th)], deg: s < 1e-3};
+}
+function arrow(c, x0, y0, x1, y1, col, w=2, h=8){
+  c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y1); c.stroke();
+  const a = Math.atan2(y1-y0, x1-x0); if (Math.hypot(x1-x0, y1-y0) < 3) return;
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x1-h*Math.cos(a-.4), y1-h*Math.sin(a-.4)); c.lineTo(x1-h*Math.cos(a+.4), y1-h*Math.sin(a+.4)); c.closePath(); c.fill(); }
+function axes(c, w, h, sc){
+  c.strokeStyle = css('--grid'); c.lineWidth = 1;
+  for (let i = -10; i <= 10; i++){ c.beginPath(); c.moveTo(w/2+i*sc, 0); c.lineTo(w/2+i*sc, h); c.stroke(); c.beginPath(); c.moveTo(0, h/2+i*sc); c.lineTo(w, h/2+i*sc); c.stroke(); }
+  c.strokeStyle = css('--muted'); c.beginPath(); c.moveTo(0,h/2); c.lineTo(w,h/2); c.moveTo(w/2,0); c.lineTo(w/2,h); c.stroke(); }
+function eigLines(c, w, h, E, L){
+  c.setLineDash([7,5]);
+  for (const [u, col] of [[E.u1, css('--b')], [E.u2, css('--c')]]){ c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(w/2-u[0]*L, h/2+u[1]*L); c.lineTo(w/2+u[0]*L, h/2-u[1]*L); c.stroke(); }
+  c.setLineDash([]); }
+
+/* ---------- stats ---------- */
+function drawStats(E){
+  const {p,q,r,lp,lm,th} = E, c = Math.cos(th), s = Math.sin(th);
+  $('sEig').innerHTML = K(String.raw`\lambda_+=${f(lp)},\ \mathbf u_+=(${f(E.u1[0])},\,${f(E.u1[1])})`) + '<br>' +
+    K(String.raw`\lambda_-=${f(lm)},\ \mathbf u_-=(${f(E.u2[0])},\,${f(E.u2[1])})`) + '<br>' +
+    K(String.raw`\theta=${f(th*180/Math.PI,1)}^\circ`);
+  $('sChk').innerHTML = K(String.raw`\operatorname{tr}A=${f(p+r)}=\lambda_++\lambda_-=${f(lp+lm)}`) + '<br>' +
+    K(String.raw`\det A=${f(p*r-q*q)}=\lambda_+\lambda_-=${f(lp*lm)}`) + '<br>' +
+    K(String.raw`\mathbf u_+\cdot\mathbf u_-=${f(E.u1[0]*E.u2[0]+E.u1[1]*E.u2[1])}`);
+  const a11 = c*c*p+2*c*s*q+s*s*r, a22 = s*s*p-2*c*s*q+c*c*r, a12 = (c*c-s*s)*q+c*s*(r-p);
+  $('sDiag').innerHTML = K(String.raw`U^{T}AU=\begin{pmatrix}${f(a11,2)}&${f(a12,2)}\\${f(a12,2)}&${f(a22,2)}\end{pmatrix}`, true) +
+    (E.deg ? `<div class="warn">${T('簡併：λ₊ = λ₋，任何方向都是本徵向量（圓）。','Degenerate: λ₊ = λ₋, every direction is an eigenvector (a circle).')}</div>` : '');
+}
+
+/* ---------- module 1: membrane ---------- */
+function drawM1(E){
+  const {ctx:c, w, h} = setup($('c1')), {p,q,r} = E, Lmax = Math.max(1, Math.abs(E.lp), Math.abs(E.lm)), sc = Math.min(w,h)*0.44/Lmax;
+  axes(c, w, h, sc); eigLines(c, w, h, E, Math.max(w,h));
+  const P = (x,y) => [w/2+x*sc, h/2-y*sc];
+  c.lineWidth = 1.5; c.strokeStyle = css('--muted'); c.beginPath();
+  for (let i = 0; i <= 200; i++){ const t = i/200*2*Math.PI, [a,b] = P(Math.cos(t), Math.sin(t)); i ? c.lineTo(a,b) : c.moveTo(a,b); } c.stroke();
+  c.lineWidth = 2.5; c.strokeStyle = css('--a'); c.beginPath();
+  for (let i = 0; i <= 200; i++){ const t = i/200*2*Math.PI, x = Math.cos(t), y = Math.sin(t), [a,b] = P(p*x+q*y, q*x+r*y); i ? c.lineTo(a,b) : c.moveTo(a,b); } c.stroke();
+  c.globalAlpha = .45;
+  for (let i = 0; i < 24; i++){ const t = i/24*2*Math.PI, x = Math.cos(t), y = Math.sin(t), [a,b] = P(x,y), [a2,b2] = P(p*x+q*y, q*x+r*y); arrow(c, a, b, a2, b2, css('--muted'), 1, 5); }
+  c.globalAlpha = 1;
+  const t = val('ang')*Math.PI/180, x = Math.cos(t), y = Math.sin(t), yx = p*x+q*y, yy = q*x+r*y;
+  const [o1,o2] = P(0,0), [a,b] = P(x,y), [a2,b2] = P(yx,yy);
+  arrow(c, o1, o2, a, b, css('--ink'), 2.5, 9); arrow(c, o1, o2, a2, b2, css('--d'), 2.5, 9);
+  c.font = '600 14px sans-serif'; c.fillStyle = css('--ink'); c.fillText('x', a+6, b-6); c.fillStyle = css('--d'); c.fillText('Ax', a2+6, b2-6);
+  const cr = x*yy - y*yx, dt = x*yx + y*yy, ang = Math.atan2(cr, dt)*180/Math.PI;
+  const par = Math.abs(Math.sin(ang*Math.PI/180)) < 0.02;
+  $('probe').innerHTML = T('x 與 Ax 夾角 = ','Angle between x and Ax = ') + f(ang,1) + '°，|Ax| = ' + f(Math.hypot(yx,yy)) +
+    (par ? ` <b style="color:var(--d)">${T('← 平行！這是本徵方向，|Ax| = |λ|','← parallel! an eigen-direction, |Ax| = |λ|')}</b>` : '');
+  /* angle curve */
+  const {ctx:g, w:W2, h:H2} = setup($('c2')), ml = 44, mb = 30, mt = 12, iw = W2-ml-12, ih = H2-mt-mb;
+  const X = d => ml + d/360*iw, Y = v => mt + (180-v)/360*ih;
+  g.strokeStyle = css('--grid'); g.fillStyle = css('--muted'); g.font = '12px sans-serif';
+  for (const v of [-180,-90,0,90,180]){ g.beginPath(); g.moveTo(ml, Y(v)); g.lineTo(ml+iw, Y(v)); g.stroke(); g.fillText(v+'°', 4, Y(v)+4); }
+  for (const d of [0,90,180,270,360]) g.fillText(d+'°', X(d)-10, H2-10);
+  for (const [u, col] of [[E.u1, css('--b')], [E.u2, css('--c')]]){ let d0 = Math.atan2(u[1], u[0])*180/Math.PI; d0 = (d0%180+180)%180;
+    g.setLineDash([6,4]); g.strokeStyle = col; g.lineWidth = 2; for (const d of [d0, d0+180]){ g.beginPath(); g.moveTo(X(d), mt); g.lineTo(X(d), mt+ih); g.stroke(); } g.setLineDash([]); }
+  g.strokeStyle = css('--a'); g.lineWidth = 2.5; g.beginPath(); let prev = null;
+  for (let i = 0; i <= 720; i++){ const d = i/2, tt = d*Math.PI/180, xx = Math.cos(tt), yy2 = Math.sin(tt), ax = p*xx+q*yy2, ay = q*xx+r*yy2;
+    const v = Math.atan2(xx*ay-yy2*ax, xx*ax+yy2*ay)*180/Math.PI;
+    if (prev === null || Math.abs(v-prev) > 180) g.moveTo(X(d), Y(v)); else g.lineTo(X(d), Y(v)); prev = v; }
+  g.stroke();
+  g.fillStyle = css('--d'); g.beginPath(); g.arc(X(val('ang')), Y(ang), 5, 0, 2*Math.PI); g.fill();
+}
+
+/* ---------- module 2: basin ---------- */
+function simulate(E){
+  const {p,q,r} = E, Tm = val('Tm'), dt = 0.004, n = Math.round(Tm/dt);
+  let x = val('x0'), y = val('y0'), vx = 0, vy = 0, ax = -(p*x+q*y), ay = -(q*x+r*y);
+  const out = [[0, x, y]];
+  for (let i = 1; i <= n; i++){
+    x += vx*dt + .5*ax*dt*dt; y += vy*dt + .5*ay*dt*dt;
+    const nx = -(p*x+q*y), ny = -(q*x+r*y); vx += .5*(ax+nx)*dt; vy += .5*(ay+ny)*dt; ax = nx; ay = ny;
+    if (i % 5 === 0) out.push([i*dt, x, y]);
+    if (Math.abs(x) > 50 || Math.abs(y) > 50) break; }
+  return out; }
+function drawM2(E){
+  const {ctx:c, w, h} = setup($('c3')), sc = Math.min(w,h)/7.2, P = (x,y) => [w/2+x*sc, h/2-y*sc], {p,q,r} = E;
+  axes(c, w, h, sc);
+  /* contours of V */
+  const Vf = (x,y) => .5*(p*x*x+2*q*x*y+r*y*y), levels = [0.25,1,2.25,4,6.25,9,12.25,16];
+  c.strokeStyle = css('--muted'); c.globalAlpha = .55; c.lineWidth = 1;
+  for (const L of levels){ for (const sgn of [1,-1]){ c.beginPath(); let started = false;
+    for (let i = 0; i <= 360; i++){ const t = i/360*2*Math.PI, ux = Math.cos(t), uy = Math.sin(t), qd = Vf(ux,uy)*sgn;
+      if (qd <= 1e-6){ started = false; continue; } const rr = Math.sqrt(L/qd), [a,b] = P(rr*ux, rr*uy);
+      if (rr > 6){ started = false; continue; } started ? c.lineTo(a,b) : c.moveTo(a,b); started = true; } c.stroke(); } }
+  c.globalAlpha = 1; eigLines(c, w, h, E, Math.max(w,h));
+  const tr = simulate(E); c.strokeStyle = css('--a'); c.lineWidth = 2; c.beginPath();
+  tr.forEach(([t,x,y], i) => { const [a,b] = P(x,y); i ? c.lineTo(a,b) : c.moveTo(a,b); }); c.stroke();
+  const [a0,b0] = P(val('x0'), val('y0')); c.fillStyle = css('--d'); c.beginPath(); c.arc(a0,b0,6,0,2*Math.PI); c.fill();
+  c.font = '600 13px sans-serif'; c.fillStyle = css('--b'); const [e1,e2] = P(E.u1[0]*3, E.u1[1]*3); c.fillText('u₊', e1+4, e2-4);
+  c.fillStyle = css('--c'); const [g1,g2] = P(E.u2[0]*3, E.u2[1]*3); c.fillText('u₋', g1+4, g2-4);
+  /* time plots */
+  const {ctx:g, w:W2, h:H2} = setup($('c4')), ml = 40, mt = 10, gap = 26, ih = (H2-mt-gap-24)/2, iw = W2-ml-70, Tm = tr[tr.length-1][0] || 1;
+  const s0 = [val('x0')*E.u1[0]+val('y0')*E.u1[1], val('x0')*E.u2[0]+val('y0')*E.u2[1]];
+  let M = 0.5; tr.forEach(([t,x,y]) => { M = Math.max(M, Math.abs(x), Math.abs(y)); }); M = Math.min(M*1.1, 50);
+  const panel = (top, series, lab) => {
+    const X = t => ml + t/Tm*iw, Y = v => top + ih/2 - v/M*ih/2;
+    g.strokeStyle = css('--grid'); g.strokeRect(ml, top, iw, ih); g.beginPath(); g.moveTo(ml, Y(0)); g.lineTo(ml+iw, Y(0)); g.stroke();
+    g.fillStyle = css('--muted'); g.font = '12px sans-serif'; g.fillText(f(M,1), 4, top+10); g.fillText(f(-M,1), 4, top+ih);
+    series.forEach(([fn, col, nm], k) => { g.strokeStyle = col; g.lineWidth = 2; g.beginPath();
+      tr.forEach((pt, i) => { const v = fn(pt); i ? g.lineTo(X(pt[0]), Y(v)) : g.moveTo(X(pt[0]), Y(v)); }); g.stroke();
+      g.fillStyle = col; g.fillText(nm, ml+iw+6, top+16+k*16); }); };
+  panel(mt, [[pt => pt[1], css('--a'), 'x(t)'], [pt => pt[2], css('--d'), 'y(t)']]);
+  panel(mt+ih+gap, [[pt => pt[1]*E.u1[0]+pt[2]*E.u1[1], css('--b'), 's₊(t)'], [pt => pt[1]*E.u2[0]+pt[2]*E.u2[1], css('--c'), 's₋(t)']]);
+  g.fillStyle = css('--muted'); g.fillText('t → ' + f(Tm,1), ml+iw-50, H2-6);
+  const om = l => l > 0 ? f(Math.sqrt(l)) : T('（不穩定）',' (unstable)');
+  $('basin').innerHTML = T('釋放點在主軸座標：','Release point in principal coordinates: ') + `s₊(0) = ${f(s0[0])}，s₋(0) = ${f(s0[1])}。` +
+    `ω₊ = √λ₊ = ${om(E.lp)}，ω₋ = √λ₋ = ${om(E.lm)}。` +
+    (Math.min(Math.abs(s0[0]), Math.abs(s0[1])) < 0.02 ? ` <b style="color:var(--d)">${T('只剩一個模態 → 直線振盪','Only one mode → straight-line oscillation')}</b>` : '') +
+    (E.lm < 0 ? ` <span class="warn">${T('λ₋ < 0：沿 u₋ 是鞍點方向，質點會跑掉。','λ₋ < 0: u₋ is a saddle direction; the particle escapes.')}</span>` : '');
+}
+
+function drawAll(){ const E = eig(); drawStats(E); drawM1(E); drawM2(E); }
+for (const k of ['p','q','r','ang','x0','y0','Tm']) link(k, k+'N', drawAll);
+const pres = [[2,-2.24,6],[5,3,5],[3,0,3],[1,2,-1]];
+document.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { const [p,q,r] = pres[+b.dataset.pre]; setv('p',p); setv('q',q); setv('r',r); drawAll(); });
+$('onAx1').onclick = () => { const E = eig(); setv('x0', 2.5*E.u1[0]); setv('y0', 2.5*E.u1[1]); drawAll(); };
+$('onAx2').onclick = () => { const E = eig(); setv('x0', 2.5*E.u2[0]); setv('y0', 2.5*E.u2[1]); drawAll(); };
+/* drag probe on c1, click release point on c3 */
+let d1 = false; const c1 = $('c1');
+const probeAt = e => { const R = c1.getBoundingClientRect(), x = e.clientX-R.left-R.width/2, y = -(e.clientY-R.top-R.height/2);
+  let d = Math.round(Math.atan2(y,x)*180/Math.PI); if (d < 0) d += 360; setv('ang', d); drawAll(); };
+c1.addEventListener('pointerdown', e => { d1 = true; c1.setPointerCapture(e.pointerId); probeAt(e); });
+c1.addEventListener('pointermove', e => { if (d1) probeAt(e); }); c1.addEventListener('pointerup', () => d1 = false);
+const c3 = $('c3');
+c3.addEventListener('pointerdown', e => { const R = c3.getBoundingClientRect(), sc = Math.min(R.width, +c3.dataset.h)/7.2;
+  setv('x0', Math.max(-3, Math.min(3, (e.clientX-R.left-R.width/2)/sc))); setv('y0', Math.max(-3, Math.min(3, -(e.clientY-R.top-R.height/2)/sc))); drawAll(); });
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+tex(); drawAll();
+window.addEventListener('load', () => { tex(); drawAll(); });
+</script>
+</body>
+</html>
