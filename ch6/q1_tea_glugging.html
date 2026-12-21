@@ -103,10 +103,11 @@ table.m th,table.m td{border:1px solid var(--line);padding:6px 8px;text-align:ce
     <label><span class="t" data-en="Playback speed (× real time)">播放速度（× 真實時間）</span><div class="row"><input type="range" id="spd" min="0.1" max="1" step="0.05" value="0.5"><input type="number" id="spdN" min="0.1" max="1" step="0.05" value="0.5"></div></label>
   </div>
   <div class="btns"><button id="p3" class="t" data-en="Pause / Play">暫停 / 播放</button><button id="r3" class="t" data-en="Restart (refill)">重來（重新裝滿）</button></div>
+  <canvas id="side" height="420" style="width:100%;display:block;border:1px solid var(--line);border-radius:10px;margin-top:10px"></canvas>
   <div id="three" style="position:relative;width:100%;height:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px;touch-action:none;cursor:grab">
     <div id="hud" style="position:absolute;left:10px;top:8px;font-size:.9rem;background:rgba(0,0,0,.45);color:#fff;padding:6px 10px;border-radius:8px;pointer-events:none"></div>
   </div>
-  <p class="muted t" data-en="Drag to rotate, scroll to zoom. Sizes follow the parameters above (tea height h, air layer V/A). The jet leaves the tap at the simulated speed and falls under real gravity; each bubble in the simulation rises from the tap through the tea.">拖曳旋轉、滾輪縮放。尺寸照上方參數（茶高 h、空氣層 V/A）。水柱以模擬出的流速離開龍頭，在真實重力下落下；模擬中每吞進一顆氣泡，罐裡就從龍頭口冒出一顆。</p>
+  <p class="muted t" data-en="Side view: air colour = pressure (darker = lower), stream thickness at each height = the flow when that tea left the tap. 3D below: drag to rotate, scroll to zoom. Sizes follow the parameters above (tea height h, air layer V/A). The jet leaves the tap at the simulated speed and falls under real gravity; each bubble in the simulation rises from the tap through the tea.">側視圖：空氣顏色代表氣壓（越深越低），水柱每一段的粗細 = 那段茶離開龍頭時的流量。下方 3D：拖曳旋轉、滾輪縮放。尺寸照上方參數（茶高 h、空氣層 V/A）。水柱以模擬出的流速離開龍頭，在真實重力下落下；模擬中每吞進一顆氣泡，罐裡就從龍頭口冒出一顆。</p>
 </section>
 
 <section class="card">
@@ -256,19 +257,19 @@ tex(); drawAll();
   const floor = new THREE.Mesh(new THREE.CircleGeometry(0.6, 48), new THREE.MeshPhongMaterial({color:0x8a6a4a})); floor.rotation.x = -Math.PI/2; scene.add(floor);
   const stand = new THREE.Mesh(new THREE.BoxGeometry(0.28, base, 0.28), new THREE.MeshPhongMaterial({color:0x5a4632})); stand.position.y = base/2; scene.add(stand);
   const glass = new THREE.Mesh(new THREE.CylinderGeometry(RT+0.004, RT+0.004, 1, 48, 1, true), new THREE.MeshPhongMaterial({color:0xddeeff, transparent:true, opacity:0.22, side:THREE.DoubleSide, shininess:100}));
-  const tea = new THREE.Mesh(new THREE.CylinderGeometry(RT, RT, 1, 48), new THREE.MeshPhongMaterial({color:0x9a4a10, transparent:true, opacity:0.82, shininess:60}));
-  const air = new THREE.Mesh(new THREE.CylinderGeometry(RT, RT, 1, 48), new THREE.MeshPhongMaterial({color:0x88bbff, transparent:true, opacity:0.10}));
-  const lid = new THREE.Mesh(new THREE.CylinderGeometry(RT+0.012, RT+0.012, 0.015, 48), new THREE.MeshPhongMaterial({color:0xc0392b}));
+  const tea = new THREE.Mesh(new THREE.CylinderGeometry(RT, RT, 1, 48), new THREE.MeshPhongMaterial({color:0xe8b33a, transparent:true, opacity:0.85, shininess:60}));
+  const air = new THREE.Mesh(new THREE.CylinderGeometry(RT, RT, 1, 48), new THREE.MeshPhongMaterial({color:0xdbeafe, transparent:true, opacity:0.55}));
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(RT+0.012, RT+0.012, 0.015, 48), new THREE.MeshPhongMaterial({color:0x111111}));
   const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.02, 16), new THREE.MeshPhongMaterial({color:0x111111}));
   const bottom = new THREE.Mesh(new THREE.CylinderGeometry(RT+0.004, RT+0.004, 0.01, 48), new THREE.MeshPhongMaterial({color:0xccd6e0, transparent:true, opacity:0.6}));
   const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.05, 16), new THREE.MeshPhongMaterial({color:0x888888, shininess:90})); spout.rotation.z = Math.PI/2;
   const knob = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.035, 0.012), new THREE.MeshPhongMaterial({color:0x222222}));
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.038, 0.11, 32, 1, true), new THREE.MeshPhongMaterial({color:0xffffff, transparent:true, opacity:0.35, side:THREE.DoubleSide}));
-  const cupTea = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.038, 1, 32), new THREE.MeshPhongMaterial({color:0x9a4a10, transparent:true, opacity:0.85}));
+  const cupTea = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.038, 1, 32), new THREE.MeshPhongMaterial({color:0xe8b33a, transparent:true, opacity:0.9}));
   [glass, tea, air, lid, vent, bottom, spout, knob, cup, cupTea].forEach(m => scene.add(m));
   const cupX = tapX + 0.085; cup.position.set(cupX, 0.055, 0); cupTea.position.x = cupX;
   /* droplets and bubbles: instanced spheres */
-  const NP = 1500, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshPhongMaterial({color:0xb5651d, shininess:80}), NP);
+  const NP = 1500, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshPhongMaterial({color:0xe3a92c, shininess:80}), NP);
   const NB = 60, bubs = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshPhongMaterial({color:0xffffff, transparent:true, opacity:0.55, shininess:120}), NB);
   scene.add(drops); scene.add(bubs);
   const P_ = [], B_ = [], dummy = new THREE.Object3D();
@@ -285,6 +286,51 @@ tex(); drawAll();
     return o[i].map((v, k) => v + (o[i+1][k]-v)*u); }
   function resize(){ const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h); cam.aspect = w/h; cam.updateProjectionMatrix(); }
   new ResizeObserver(resize).observe(box); resize();
+  /* ---------- 2D side view (drawn from the same playback) ---------- */
+  const qHist = [];
+  function draw2D(t, Q, p, h, P, B_, ty, y0, Htank, surf){
+    const cv = document.getElementById('side'); if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = +cv.dataset.h; cv.width = W*dpr; cv.height = H*dpr; cv.style.height = H + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
+    qHist.push([t, Q]); while (qHist.length && qHist[0][0] < t - 0.6) qHist.shift(); if (qHist.length && qHist[qHist.length-1][0] < qHist[0][0]) qHist.length = 0;
+    const sc = Math.min((H-60)/(Htank+0.02+0.03+0.1), (W*0.42)/(2*RT)), tw = 2*RT*sc, x0 = W*0.12, bot = H - 30 - 0.12*sc, top = bot - Htank*sc;
+    const Y = yw => bot - (yw - y0)*sc, X = xw => x0 + (xw + RT)*sc;
+    /* air: color = pressure drop */
+    const H0 = rho*g*P.h, fr = Math.max(0, Math.min(1, p/H0));
+    const mix = (a, b, u) => a.map((v, i) => Math.round(v + (b[i]-v)*u)), lo = [219,234,254], hi = [76,29,149], col = mix(lo, hi, fr);
+    c.fillStyle = `rgb(${col})`; c.fillRect(x0, top, tw, Y(surf) - top);
+    /* tea */
+    const teaG = c.createLinearGradient(0, Y(surf), 0, bot); teaG.addColorStop(0, '#f2c14e'); teaG.addColorStop(1, '#d99a1e');
+    c.fillStyle = teaG; c.fillRect(x0, Y(surf), tw, bot - Y(surf));
+    /* bubbles */
+    c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.fillStyle = 'rgba(255,255,255,.45)';
+    B_.forEach(b => { c.beginPath(); c.arc(X(b.x), Y(b.y), Math.max(3, b.r*sc), 0, 2*Math.PI); c.fill(); c.stroke(); });
+    /* walls + black hatched lid */
+    c.strokeStyle = css('--ink'); c.lineWidth = 3; c.beginPath(); c.moveTo(x0, top); c.lineTo(x0, bot); c.lineTo(x0+tw, bot); c.lineTo(x0+tw, top); c.stroke();
+    const lh = 16; c.fillStyle = '#111'; c.fillRect(x0-6, top-lh, tw+12, lh);
+    c.strokeStyle = '#777'; c.lineWidth = 1.5; for (let x = x0-6; x < x0+tw+6; x += 12){ c.beginPath(); c.moveTo(x, top); c.lineTo(x+10, top-lh); c.stroke(); }
+    if (P.G > 0){ c.fillStyle = css('--card'); c.fillRect(x0+tw*0.3, top-lh, 6, lh); }
+    /* tap: horizontal then bending down */
+    const sy = Y(ty), sx = x0 + tw, sw = Math.max(8, P.d*sc*1.6), drop = 34;
+    c.fillStyle = '#9aa3ad'; c.fillRect(sx, sy - sw/2, 30, sw); c.fillRect(sx + 30 - sw, sy - sw/2, sw, drop);
+    c.fillStyle = '#333'; c.fillRect(sx + 10, sy - sw/2 - 18, 6, 18); c.beginPath(); c.arc(sx + 13, sy - sw/2 - 20, 6, 0, 2*Math.PI); c.fill();
+    /* stream: thickness at each height = flow when that tea left the tap */
+    const nx = sx + 30 - sw/2, ny0 = sy - sw/2 + drop, floorY = H - 12, Qref = 0.62*P.a*Math.sqrt(2*g*P.h), wmax = sw*1.1;
+    const yAt = age => ny0 + 4.9*age*age*sc*1.0;
+    c.fillStyle = '#e3a92c'; c.beginPath(); const L = [], R = [];
+    for (let i = qHist.length - 1; i >= 0; i--){ const age = t - qHist[i][0], y = yAt(age); if (y > floorY) break;
+      const wv = Math.max(0, Math.min(1.6, qHist[i][1]/Qref))*sw*1.5*Math.sqrt(0.4/(0.4 + 9.81*age)); L.push([nx - wv/2, y]); R.push([nx + wv/2, y]); }
+    if (L.length > 1){ c.moveTo(L[0][0], L[0][1]); L.forEach(q => c.lineTo(q[0], q[1])); R.reverse().forEach(q => c.lineTo(q[0], q[1])); c.closePath(); c.fill(); }
+    /* stand */
+    c.fillStyle = '#6b5440'; c.fillRect(x0 - 10, bot + 3, tw + 20, H - 12 - bot - 3);
+    /* pressure legend */
+    const lx = W - 70, ly0 = 30, lh2 = H - 90, gr = c.createLinearGradient(0, ly0, 0, ly0 + lh2); gr.addColorStop(0, `rgb(${hi})`); gr.addColorStop(1, `rgb(${lo})`);
+    c.fillStyle = gr; c.fillRect(lx, ly0, 16, lh2); c.strokeStyle = css('--muted'); c.lineWidth = 1; c.strokeRect(lx, ly0, 16, lh2);
+    c.fillStyle = css('--ink'); c.font = '12px sans-serif'; c.fillText('p₀', lx + 20, ly0 + lh2); c.fillText('p₀ − ρgh', lx - 10, ly0 - 8);
+    const my = ly0 + lh2*(1 - fr); c.beginPath(); c.moveTo(lx - 8, my); c.lineTo(lx, my); c.lineTo(lx - 8, my - 5); c.closePath(); c.fill();
+    c.fillText(T('罐內氣壓','air pressure'), lx - 6, ly0 + lh2 + 18);
+    c.font = '600 13px sans-serif'; c.fillText(`Q = ${(Q*1e6).toFixed(1)} mL/s`, nx + 22, ny0 + 20); c.fillText(`p₀ − ${p.toFixed(0)} Pa`, x0 + 8, top + 20);
+  }
   function frame(ts){
     requestAnimationFrame(frame);
     const sim = window.__sim; if (!sim) return;
@@ -299,6 +345,7 @@ tex(); drawAll();
     tea.scale.y = tapY + h; tea.position.y = y0 + (tapY + h)/2;
     air.scale.y = Math.max(0.001, Htank - tapY - h); air.position.y = y0 + tapY + h + air.scale.y/2;
     bottom.position.y = y0 - 0.005; lid.position.y = y0 + Htank + 0.0075;
+    { const fr = Math.max(0, Math.min(1, p/(rho*g*P.h))); air.material.color.setRGB((219+(76-219)*fr)/255, (234+(29-234)*fr)/255, (254+(149-254)*fr)/255); }
     vent.visible = P.G > 0; vent.position.set(0.05, y0 + Htank + 0.012, 0);
     const ty = y0 + tapY; spout.position.set(RT + 0.025, ty, 0); knob.position.set(RT + 0.035, ty + 0.022, 0);
     /* emit droplets: one droplet ≈ 0.15 mL */
@@ -316,6 +363,7 @@ tex(); drawAll();
     drops.instanceMatrix.needsUpdate = true;
     for (let i = 0; i < NB; i++){ const b = B_[i]; if (b){ dummy.position.set(b.x, b.y, b.z); dummy.scale.set(b.r, b.r*0.8, b.r); } else dummy.scale.setScalar(0); dummy.updateMatrix(); bubs.setMatrixAt(i, dummy.matrix); }
     bubs.instanceMatrix.needsUpdate = true;
+    draw2D(t, Q, p, h, P, B_, ty, y0, Htank, surf);
     const ch = Math.min(0.105, cupVol/(Math.PI*0.04*0.04)); cupTea.visible = ch > 0.001; cupTea.scale.y = Math.max(0.001, ch); cupTea.position.y = ch/2 + 0.002;
     const tgt = new THREE.Vector3(0.12, base + 0.12, 0);
     cam.position.set(tgt.x + dist*Math.cos(ph)*Math.sin(th), tgt.y + dist*Math.sin(ph), tgt.z + dist*Math.cos(ph)*Math.cos(th)); cam.lookAt(tgt);

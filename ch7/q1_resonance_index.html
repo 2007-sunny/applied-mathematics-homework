@@ -91,8 +91,12 @@ canvas{width:100%;display:block}
   <div class="stats" id="s2"></div>
   <div class="plots" style="margin-top:10px">
     <div class="plot"><canvas id="cn" height="300"></canvas><p class="cap t" data-en="Refractive index n(ω) and extinction κ(ω). Shaded: anomalous dispersion (dn/dω &lt; 0).">折射率 n(ω) 與消光係數 κ(ω)。陰影：反常色散（dn/dω &lt; 0）。</p></div>
-    <div class="plot"><canvas id="cwv" height="300"></canvas><p class="cap t" data-en="A light wave enters the medium at the middle line: the wavelength shrinks to λ/n and the amplitude decays with κ.">光從中線進入介質：波長縮成 λ/n，振幅按 κ 衰減。</p></div>
   </div>
+  <h3 class="t" data-en="Animation: a plane wave goes through the oscillators">動畫：平面波穿過一排排振子</h3>
+  <div class="btns"><button id="mCW" class="t" data-en="Continuous wave">連續波</button><button id="mPulse" class="t" data-en="Pulse (see dispersion)">脈衝（看色散）</button><button id="pLat" class="t" data-en="Pause / Play">暫停 / 播放</button></div>
+  <div class="plot" style="margin-top:10px"><canvas id="lat" height="420"></canvas>
+  <p class="cap t" data-en="Red / blue bands: the electric field of the plane wave (up / down). Black dots: bound electrons, displaced along E by the particular solution of the driven oscillator. In the medium the wave travels at c/n and decays with κ; in pulse mode the packet moves at the group velocity and spreads where dn/dω is large. (Reflection at the surface is ignored.)">紅／藍帶：平面波的電場（向上／向下）。黑點：被束縛的電子，沿 E 方向的位移就是受驅振子的特解。進入介質後波以 c/n 前進並按 κ 衰減；脈衝模式中波包以群速度前進，dn/dω 大的地方會被拉長（色散）。（忽略表面反射。）</p>
+  <p id="latS" class="muted"></p></div>
 </section>
 </div>
 
@@ -189,14 +193,6 @@ function drawM2(){
     curve(c, 600, xs, x => nidx(x, g, wp)[1], X, Y, css('--d'), 2.2);
     c.font = '12px sans-serif'; c.fillStyle = css('--a'); c.fillText('n', ml+iw-30, mt+16); c.fillStyle = css('--d'); c.fillText('κ', ml+iw-30, mt+32);
     c.fillStyle = css('--ink'); c.beginPath(); c.arc(X(w), Y(n), 5, 0, 2*Math.PI); c.fill(); c.beginPath(); c.arc(X(w), Y(k), 5, 0, 2*Math.PI); c.fill(); }
-  { const {ctx:c, w:W, h:H} = setup($('cwv')), mid = W/2, y0 = H/2, amp = H*0.33, lam = W/6;
-    c.fillStyle = css('--accent-bg'); c.fillRect(mid, 0, W-mid, H);
-    c.strokeStyle = css('--muted'); c.beginPath(); c.moveTo(0, y0); c.lineTo(W, y0); c.moveTo(mid, 0); c.lineTo(mid, H); c.stroke();
-    c.fillStyle = css('--muted'); c.font = '13px sans-serif'; c.fillText(T('真空','vacuum'), 8, 18); c.fillText(T('介質','medium'), mid+8, 18);
-    c.strokeStyle = css('--b'); c.lineWidth = 2.4; c.beginPath();
-    for (let x = 0; x <= W; x++){ const ph = x <= mid ? 2*Math.PI*(x-mid)/lam : 2*Math.PI*n*(x-mid)/lam, A = x <= mid ? 1 : Math.exp(-2*Math.PI*k*(x-mid)/lam), y = y0 - amp*A*Math.cos(ph);
-      x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
-    c.fillStyle = css('--ink'); c.fillText('λ', mid - lam/2 - 4, H-10); c.fillText('λ/n = ' + (n > 0.01 ? f(1/n,2) + 'λ' : '∞'), mid+8, H-10); }
   const vph = n > 0.01 ? 1/n : Infinity;
   $('s2').innerHTML =
     `<div class="stat">${T('折射率','Refractive index')} n<br><b>${f(n)}</b></div>` +
@@ -210,6 +206,71 @@ document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { setv('w',
 let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
 tex(); drawAll();
+/* ---------- animation: plane wave through a lattice of Lorentz oscillators ---------- */
+(function(){
+  const cv = document.getElementById('lat');
+  let mode = 'cw', playing = true, t = 0, last = 0;
+  document.getElementById('mCW').onclick = () => { mode = 'cw'; t = 0; };
+  document.getElementById('mPulse').onclick = () => { mode = 'pulse'; t = 0; };
+  document.getElementById('pLat').onclick = () => playing = !playing;
+  window.__lat = {get t(){ return t; }, set t(v){ t = v; }};
+  const Lv = 14, Lm = 30, x0p = -Lv + 3;                 // vacuum x∈[-Lv,0], medium x∈[0,Lm]; c = ω0 = 1
+  function comps(){
+    const wc = val('w'), g = val('g'), wp = val('wp');
+    const list = mode === 'cw' ? [[wc, 1]] : Array.from({length: 61}, (_, j) => { const s = 0.09, w = wc + (j-30)/10*s; return [w, Math.exp(-Math.pow((w-wc)/s, 2)/2)/15]; }).filter(c => c[0] > 0.02);
+    return list.map(([w, A]) => { const n = nidx(w, g, wp), den = [1-w*w, -g*w], r = cdiv([1,0], den); return {w, A, nr: n[0], ni: n[1], rr: r[0], ri: r[1]}; });
+  }
+  /* Re Σ A e^{i(kx - ω(t - t0))}, optional response factor for electron displacement */
+  function field(C, x, tt, resp){
+    const t0 = mode === 'cw' ? 0 : -x0p; let s = 0;
+    for (const c of C){ const kr = x < 0 ? c.w : c.w*c.nr, ki = x < 0 ? 0 : c.w*c.ni, ph = kr*x - c.w*(tt - t0), dec = Math.exp(-ki*Math.max(0, x));
+      const env = mode === 'cw' ? (x < 0 ? 1 : 1) * (tt - t0 - x >= -1e9 ? 1 : 0) : 1;
+      if (resp){ s += c.A*dec*(c.rr*Math.cos(ph) - c.ri*Math.sin(ph)); } else s += c.A*dec*Math.cos(ph)*env; }
+    return s; }
+  function frame(ts){
+    requestAnimationFrame(frame);
+    const dt = last ? Math.min(0.05, (ts-last)/1000) : 0; last = ts; if (playing) t += dt*3;
+    if (mode === 'pulse' && t > -x0p + Lm*1.6) t = 0;
+    if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = +cv.dataset.h; if (!W) return;
+    cv.width = W*dpr; cv.height = H*dpr; cv.style.height = H + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+    const C = comps(), sx = W/(Lv+Lm), X = x => (x + Lv)*sx, top = 10, fh = H - 110, mid = top + fh/2;
+    /* CW: the wave front enters from the left at speed c */
+    const g_ = val('g'), wp_ = val('wp'), w_ = val('w'), n_ = nidx(w_, g_, wp_)[0], dn_ = (nidx(w_+1e-3, g_, wp_)[0] - nidx(w_-1e-3, g_, wp_)[0])/2e-3, vg_ = Math.max(0.05, Math.min(1, 1/(n_ + w_*dn_)));
+    const front = mode === 'cw' ? (t < Lv ? t - Lv : (t - Lv)*vg_) : Infinity;
+    let Em = 0; C.forEach(k => Em += k.A); Em = Math.max(Em, 1e-6);
+    c.fillStyle = css('--card'); c.fillRect(0, 0, W, H);
+    c.fillStyle = css('--accent-bg'); c.fillRect(X(0), top, W - X(0), fh);
+    /* plane-wave shading: red = E up, blue = E down */
+    for (let px = 0; px < W; px += 2){ const x = px/sx - Lv; let E = field(C, x, t, false)/Em;
+      if (mode === 'cw' && x > front) E = 0;
+      const a = Math.min(1, Math.abs(E)); c.fillStyle = E > 0 ? `rgba(220,60,60,${a*0.55})` : `rgba(50,100,220,${a*0.55})`; c.fillRect(px, top, 2, fh); }
+    /* oscillators */
+    let rmax = 0; C.forEach(k => rmax = Math.max(rmax, Math.hypot(k.rr, k.ri)*k.A)); 
+    const sca = 16/Math.max(1, Math.log1p(rmax)*3);
+    for (let x = 0.75; x < Lm; x += 1.5){ let u = field(C, x, t, true)/Em;
+      if (mode === 'cw' && x > front) u = 0;
+      const dy = Math.max(-22, Math.min(22, -u*sca));
+      for (let r = 0; r < 7; r++){ const y = top + (r+0.5)/7*fh; c.strokeStyle = css('--muted'); c.globalAlpha = .35; c.beginPath(); c.moveTo(X(x), y-6); c.lineTo(X(x), y+6); c.stroke(); c.globalAlpha = 1;
+        c.fillStyle = css('--ink'); c.beginPath(); c.arc(X(x), y + dy, 4, 0, 2*Math.PI); c.fill(); } }
+    c.strokeStyle = css('--ink'); c.lineWidth = 2; c.beginPath(); c.moveTo(X(0), top); c.lineTo(X(0), top+fh); c.stroke();
+    c.fillStyle = css('--ink'); c.font = '600 13px sans-serif'; c.fillText(T('真空','vacuum'), 8, top+16); c.fillText(T('介質（Lorentz 振子）','medium (Lorentz oscillators)'), X(0)+8, top+16);
+    /* bottom strip: E(x) actual vs a wave that kept going at c */
+    const by = H - 50, bh = 36; c.strokeStyle = css('--grid'); c.beginPath(); c.moveTo(0, by); c.lineTo(W, by); c.stroke();
+    const line = (fn, col, w, dash) => { c.setLineDash(dash); c.strokeStyle = col; c.lineWidth = w; c.beginPath();
+      for (let px = 0; px <= W; px += 2){ const x = px/sx - Lv; let v = fn(x); if (mode === 'cw' && x > front) v = 0; const y = by - v*bh; px ? c.lineTo(px, y) : c.moveTo(px, y); } c.stroke(); c.setLineDash([]); };
+    const vac = x => { let s = 0; const t0 = mode === 'cw' ? 0 : -x0p; for (const k of C) s += k.A*Math.cos(k.w*x - k.w*(t - t0)); return s/Em; };
+    line(vac, css('--muted'), 1.2, [5,4]); line(x => field(C, x, t, false)/Em, css('--d'), 2, []);
+    c.fillStyle = css('--muted'); c.font = '12px sans-serif'; c.fillText(T('虛線：如果一直以 c 前進的波　實線：實際的 E(x)','dashed: a wave that kept moving at c　solid: actual E(x)'), 8, H - 6);
+    if (mode === 'pulse'){ const xc = t - (-x0p) ; c.strokeStyle = css('--muted'); c.setLineDash([3,3]); c.beginPath(); c.moveTo(X(Math.min(xc, Lm)), top); c.lineTo(X(Math.min(xc, Lm)), by + bh); c.stroke(); c.setLineDash([]); }
+    /* speeds */
+    const g = val('g'), wp = val('wp'), w = val('w'), dw = 1e-3, n = nidx(w, g, wp)[0], dn = (nidx(w+dw, g, wp)[0] - nidx(w-dw, g, wp)[0])/(2*dw), vg = 1/(n + w*dn);
+    document.getElementById('latS').innerHTML = `${T('相速度','phase velocity')} v<sub>p</sub>/c = 1/n = <b>${f(1/n)}</b>　${T('群速度','group velocity')} v<sub>g</sub>/c = 1/(n + ω dn/dω) = <b>${f(vg)}</b>` +
+      (Math.abs(dn) > 0.5 ? `　<span style="color:var(--d)">${T('dn/dω 很大：脈衝會被拉長、變形（色散）','large dn/dω: the pulse spreads and distorts (dispersion)')}</span>` : '');
+  }
+  requestAnimationFrame(frame);
+})();
 window.addEventListener('load', () => { tex(); drawAll(); });
 </script>
 </body>
