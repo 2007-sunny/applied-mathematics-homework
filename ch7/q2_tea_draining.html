@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>紅茶罐（一）：打開蓋子，多久流完？</title>
+<title>紅茶罐：打開蓋子，多久流完？</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
@@ -40,14 +40,14 @@ canvas{width:100%;display:block}
 <body>
 <div class="wrap">
 <header>
-  <div><div class="tag t" data-en="Applied Math AI Homework | Quiz 6 range Arfken Ch7.1–7.3 | Q1">應用數學 AI 作業｜小考六範圍 Arfken Ch7.1–7.3｜Q1</div>
-  <h1 class="t" data-en="Tea dispenser (I): lid open, how long until it is empty?">紅茶罐（一）：打開蓋子，多久流完？</h1></div>
+  <div><div class="tag t" data-en="Applied Math AI Homework | Quiz 6 range Arfken Ch7.1–7.3 | Q2">應用數學 AI 作業｜小考六範圍 Arfken Ch7.1–7.3｜Q2</div>
+  <h1 class="t" data-en="Tea dispenser: lid open, how long until it is empty?">紅茶罐：打開蓋子，多久流完？</h1></div>
   <div class="btns"><button id="langBtn">English</button><button id="dlBtn" class="t" data-en="Download HTML">下載 HTML</button></div>
 </header>
 
 <section class="card">
   <h2 class="t" data-en="Problem">題目</h2>
-  <p class="t" data-en="A large cylindrical tea dispenser (inner diameter \(D\)) has a tap of diameter \(d\) at the bottom. With the lid <b>open</b>, the air above the tea stays at atmospheric pressure. The initial tea level above the tap is \(h_0\). Find \(h(t)\), the flow rate \(Q(t)\), and the time \(T\) to empty the dispenser. (Q2 asks what happens when the lid is closed.)">一個大圓柱形紅茶罐（內徑 \(D\)），底部有口徑 \(d\) 的水龍頭。蓋子<b>打開</b>，茶面上方一直是大氣壓。茶面距龍頭的初始高度是 \(h_0\)。求水位 \(h(t)\)、流量 \(Q(t)\)，以及整罐流完所需時間 \(T\)。（蓋子關上會怎樣，是 Q2 的問題。）</p>
+  <p class="t" data-en="A large cylindrical tea dispenser (inner diameter \(D\)) has a tap of diameter \(d\) at the bottom. With the lid <b>open</b>, the air above the tea stays at atmospheric pressure. The initial tea level above the tap is \(h_0\). Find \(h(t)\), the flow rate \(Q(t)\), and the time \(T\) to empty the dispenser. (With the lid closed the flow glugs instead; that is the Ch6 problem.)">一個大圓柱形紅茶罐（內徑 \(D\)），底部有口徑 \(d\) 的水龍頭。蓋子<b>打開</b>，茶面上方一直是大氣壓。茶面距龍頭的初始高度是 \(h_0\)。求水位 \(h(t)\)、流量 \(Q(t)\)，以及整罐流完所需時間 \(T\)。（蓋子關上會咕嚕咕嚕忽大忽小，那是第六章那一題。）</p>
 </section>
 
 <section class="card">
@@ -104,7 +104,7 @@ document.getElementById('dlBtn').onclick = () => {
   fetch(location.href).then(r => r.text()).catch(() => null).then(src => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([src || '<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'}));
-    a.download = 'q1_tea_draining.html'; a.click(); }); };
+    a.download = 'q2_tea_draining.html'; a.click(); }); };
 
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function setup(cv){

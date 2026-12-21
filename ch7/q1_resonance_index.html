@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<!-- 作者：Claude Opus 5.5（應數 AI 作業 小考六 Ch7 Q1），20261221 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從一個振子的共振到整塊介質的折射率</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1f2328;--muted:#5b6170;--line:#d9d7d0;--a:#2563c9;--b:#d9731a;--c:#1a9b6c;--d:#c23a6b;--grid:#ecebe6;--accent-bg:#eef3fb}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16181d;--card:#1f2229;--ink:#e7e9ee;--muted:#a2a8b5;--line:#343844;--a:#6ea2ff;--b:#ffa04d;--c:#45d19c;--d:#ff6f9f;--grid:#2a2e37;--accent-bg:#1c2738}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Segoe UI",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:1150px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.6rem;margin:.3em 0} h2{font-size:1.25rem;margin:.2em 0 .6em} h3{font-size:1.05rem;margin:1em 0 .4em}
+.tag{color:var(--muted);font-size:.9rem}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button{cursor:pointer} button:hover{border-color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;min-width:0;overflow-wrap:anywhere}
+.eq{background:var(--accent-bg);padding:4px 14px;border-radius:8px;margin:8px 0;overflow-x:auto}
+.muted{color:var(--muted)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;margin:10px 0}
+.ctrl label{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;gap:8px;align-items:center} .row input[type=range]{flex:1;min-width:0} .row input[type=number]{width:86px}
+.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.plot{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.plot .cap{font-size:.9rem;color:var(--muted);margin:4px 2px 0}
+canvas{width:100%;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.stat{background:var(--accent-bg);border-radius:8px;padding:8px 12px;overflow-x:auto}
+.stat b{font-size:1.15rem}
+.katex{font-size:1.05em;position:relative}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="tag t" data-en="Applied Math AI Homework | Quiz 6 range Arfken Ch7.1–7.3 | Q1">應用數學 AI 作業｜小考六範圍 Arfken Ch7.1–7.3｜Q1</div>
+  <h1 class="t" data-en="From the resonance of one oscillator to the refractive index of a medium">從一個振子的共振，到整塊介質的折射率</h1></div>
+  <div class="btns"><button id="langBtn">English</button><button id="dlBtn" class="t" data-en="Download HTML">下載 HTML</button></div>
+</header>
+
+<section class="card">
+  <h2 class="t" data-en="Problem">題目</h2>
+  <p class="t" data-en="(a) A damped oscillator is driven by a periodic force, \(\ddot x+\gamma\dot x+\omega_0^2x=\dfrac{F_0}{m}\cos\omega t\), starting from rest. Find the general solution (homogeneous + particular), the steady-state amplitude \(A(\omega)\) and phase lag \(\delta(\omega)\), and explain resonance.">(a) 阻尼振子受週期外力驅動：\(\ddot x+\gamma\dot x+\omega_0^2x=\dfrac{F_0}{m}\cos\omega t\)，從靜止開始。求通解（齊次解 + 特解）、穩態振幅 \(A(\omega)\) 與相位落後 \(\delta(\omega)\)，並說明共振。</p>
+  <p class="t" data-en="(b) Lorentz model: each electron in a dielectric is such an oscillator, driven by the electric field of light. With \(N\) electrons per volume, derive the complex refractive index \(\tilde n(\omega)=n+i\kappa\) and explain dispersion and absorption.">(b) Lorentz 模型：介質裡每個電子都是這樣一個振子，被光的電場驅動。單位體積有 \(N\) 個電子，推導複數折射率 \(\tilde n(\omega)=n+i\kappa\)，並說明色散與吸收。</p>
+</section>
+
+<section class="card">
+  <h2 class="t" data-en="Physical Principles">物理原理解析</h2>
+  <h3 class="t" data-en="① General solution = homogeneous + particular (§7.3)">① 通解 = 齊次解 + 特解（§7.3）</h3>
+  <p class="t" data-en="The homogeneous equation has characteristic roots \(\lambda=-\tfrac\gamma2\pm i\omega_d\), \(\omega_d=\sqrt{\omega_0^2-\gamma^2/4}\): a transient that dies out as \(e^{-\gamma t/2}\). For the particular solution use the complex trick: solve \(\ddot z+\gamma\dot z+\omega_0^2z=\tfrac{F_0}{m}e^{i\omega t}\) with \(z=\tilde Ae^{i\omega t}\), then take the real part:">齊次方程式的特徵根 \(\lambda=-\tfrac\gamma2\pm i\omega_d\)，\(\omega_d=\sqrt{\omega_0^2-\gamma^2/4}\)，是按 \(e^{-\gamma t/2}\) 消失的暫態。特解用複數技巧：解 \(\ddot z+\gamma\dot z+\omega_0^2z=\tfrac{F_0}{m}e^{i\omega t}\)，令 \(z=\tilde Ae^{i\omega t}\)，最後取實部：</p>
+  <div class="eq">\[\tilde A=\frac{F_0/m}{\omega_0^2-\omega^2+i\gamma\omega},\qquad A=\frac{F_0/m}{\sqrt{(\omega_0^2-\omega^2)^2+\gamma^2\omega^2}},\qquad \tan\delta=\frac{\gamma\omega}{\omega_0^2-\omega^2}\]</div>
+  <div class="eq">\[x(t)=\underbrace{e^{-\gamma t/2}\big(C_1\cos\omega_dt+C_2\sin\omega_dt\big)}_{\text{transient}}+\underbrace{A\cos(\omega t-\delta)}_{\text{steady state}}\]</div>
+  <p class="t" data-en="\(C_1,C_2\) are fixed by \(x(0)=\dot x(0)=0\). After a few \(2/\gamma\) only the particular solution is left: the oscillator forgets its initial condition and follows the drive.">\(C_1,C_2\) 由 \(x(0)=\dot x(0)=0\) 決定。經過幾個 \(2/\gamma\) 之後只剩特解：振子忘掉初始條件，跟著外力走。</p>
+  <h3 class="t" data-en="② Resonance and phase">② 共振與相位</h3>
+  <p class="t" data-en="\(A\) peaks near \(\omega=\omega_0\) with height \(\approx F_0/(m\gamma\omega_0)\) and full width \(\approx\gamma\); the quality factor is \(Q=\omega_0/\gamma\). The phase lag goes from \(0\) (below: in step with the force) through \(\pi/2\) (at resonance) to \(\pi\) (above: opposite to the force). The absorbed power is largest at \(\omega_0\), because only the part of \(x\) that is \(\pi/2\) behind the force, \(\operatorname{Im}\tilde A\), does work.">\(A\) 在 \(\omega\approx\omega_0\) 達到峰值，高度約 \(F_0/(m\gamma\omega_0)\)，寬度約 \(\gamma\)；品質因子 \(Q=\omega_0/\gamma\)。相位落後從 \(0\)（低頻：跟外力同步）經過 \(\pi/2\)（共振）到 \(\pi\)（高頻：與外力反向）。吸收功率在 \(\omega_0\) 最大，因為只有落後外力 \(\pi/2\) 的那部分 \(\operatorname{Im}\tilde A\) 會做功。</p>
+  <h3 class="t" data-en="③ Many oscillators → refractive index">③ 很多振子 → 折射率</h3>
+  <p class="t" data-en="Light \(E_0e^{-i\omega t}\) pushes each electron with force \(-eE\). Its displacement is the particular solution above; the polarization is \(P=-Nex\), so the susceptibility and the complex index follow:">光 \(E_0e^{-i\omega t}\) 以力 \(-eE\) 推每個電子。電子位移就是上面的特解；極化 \(P=-Nex\)，於是得到電極化率和複數折射率：</p>
+  <div class="eq">\[\chi(\omega)=\frac{\omega_p^2}{\omega_0^2-\omega^2-i\gamma\omega},\qquad \omega_p^2=\frac{Ne^2}{m\varepsilon_0},\qquad \tilde n^2=1+\chi,\qquad \tilde n=n+i\kappa\]</div>
+  <p class="t" data-en="The real part of the oscillator's response becomes \(n\) (how much light slows down, \(v=c/n\)); the out-of-phase part becomes \(\kappa\) (absorption, intensity \(\propto e^{-2\kappa\omega z/c}\)). Below resonance \(n\gt1\) and \(n\) rises with \(\omega\): <b>normal dispersion</b>, which is why a prism bends blue more than red (glass resonates in the UV). Near \(\omega_0\), \(n\) falls with \(\omega\) (<b>anomalous dispersion</b>) exactly where absorption peaks. Above resonance the electrons move opposite to \(E\) and \(n\lt1\).">振子響應的同相部分變成 \(n\)（光變慢多少，\(v=c/n\)）；落後 \(\pi/2\) 的部分變成 \(\kappa\)（吸收，光強 \(\propto e^{-2\kappa\omega z/c}\)）。共振以下 \(n\gt1\) 且隨 \(\omega\) 增加：<b>正常色散</b>，所以三稜鏡讓藍光比紅光偏折更多（玻璃的共振在紫外）。在 \(\omega_0\) 附近 \(n\) 隨 \(\omega\) 下降（<b>反常色散</b>），而這正是吸收最強的地方。共振以上電子與 \(E\) 反向運動，\(n\lt1\)。</p>
+</section>
+
+<section class="card">
+  <h2 class="t" data-en="Module 1: one driven oscillator">模組 1：一個被驅動的振子</h2>
+  <div class="ctrl">
+    <label><span class="t" data-en="Drive frequency \(\omega/\omega_0\)">驅動頻率 \(\omega/\omega_0\)</span><div class="row"><input type="range" id="w" min="0.1" max="3" step="0.01" value="0.9"><input type="number" id="wN" min="0.1" max="3" step="0.01" value="0.9"></div></label>
+    <label><span class="t" data-en="Damping \(\gamma/\omega_0\)">阻尼 \(\gamma/\omega_0\)</span><div class="row"><input type="range" id="g" min="0.02" max="1.5" step="0.01" value="0.15"><input type="number" id="gN" min="0.02" max="1.5" step="0.01" value="0.15"></div></label>
+    <label><span class="t" data-en="Force \(F_0/m\) (units of \(\omega_0^2\))">外力 \(F_0/m\)（單位 \(\omega_0^2\)）</span><div class="row"><input type="range" id="F" min="0.1" max="2" step="0.05" value="1"><input type="number" id="FN" min="0.1" max="2" step="0.05" value="1"></div></label>
+    <label><span class="t" data-en="Time window (periods of \(\omega_0\))">時間範圍（\(\omega_0\) 的週期數）</span><div class="row"><input type="range" id="Tw" min="5" max="60" step="1" value="25"><input type="number" id="TwN" min="5" max="60" step="1" value="25"></div></label>
+  </div>
+  <div class="btns"><button data-w="0.3" class="t" data-en="Well below ω₀">遠低於 ω₀</button><button data-w="1" class="t" data-en="At resonance">剛好共振</button><button data-w="2" class="t" data-en="Well above ω₀">遠高於 ω₀</button></div>
+  <div class="stats" id="s1"></div>
+  <div class="plots" style="margin-top:10px">
+    <div class="plot"><canvas id="cx" height="300"></canvas><p class="cap t" data-en="x(t) from rest (solid) = transient (dotted) + particular solution (dashed). Gray: the driving force (scaled).">從靜止開始的 x(t)（實線）= 暫態（點線）+ 特解（虛線）。灰色：外力（縮放後）。</p></div>
+    <div class="plot"><canvas id="cA" height="300"></canvas><p class="cap t" data-en="Amplitude A(ω) and phase lag δ(ω). The dot is the current drive frequency.">振幅 A(ω) 與相位落後 δ(ω)。圓點是目前的驅動頻率。</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="t" data-en="Module 2: a medium full of oscillators">模組 2：充滿振子的介質</h2>
+  <div class="ctrl">
+    <label><span class="t" data-en="Plasma frequency \(\omega_p/\omega_0\) (density of electrons)">電漿頻率 \(\omega_p/\omega_0\)（電子密度）</span><div class="row"><input type="range" id="wp" min="0" max="1.5" step="0.01" value="0.6"><input type="number" id="wpN" min="0" max="1.5" step="0.01" value="0.6"></div></label>
+  </div>
+  <p class="muted t" data-en="The drive frequency ω and damping γ are shared with Module 1.">驅動頻率 ω 和阻尼 γ 與模組 1 共用。</p>
+  <div class="stats" id="s2"></div>
+  <div class="plots" style="margin-top:10px">
+    <div class="plot"><canvas id="cn" height="300"></canvas><p class="cap t" data-en="Refractive index n(ω) and extinction κ(ω). Shaded: anomalous dispersion (dn/dω &lt; 0).">折射率 n(ω) 與消光係數 κ(ω)。陰影：反常色散（dn/dω &lt; 0）。</p></div>
+    <div class="plot"><canvas id="cwv" height="300"></canvas><p class="cap t" data-en="A light wave enters the medium at the middle line: the wavelength shrinks to λ/n and the amplitude decays with κ.">光從中線進入介質：波長縮成 λ/n，振幅按 κ 衰減。</p></div>
+  </div>
+</section>
+</div>
+
+<script>
+function tex(){ if (window.renderMathInElement) renderMathInElement(document.body, {
+  delimiters:[{left:'\\[', right:'\\]', display:true}, {left:'\\(', right:'\\)', display:false}],
+  ignoredTags:['script','noscript','style','textarea','option','select'], throwOnError:false}); }
+const K = s => window.katex ? katex.renderToString(s, {throwOnError:false}) : s;
+let lang = 'zh';
+const T = (zh, en) => lang === 'zh' ? zh : en;
+document.querySelectorAll('.t').forEach(el => { el.dataset.zh = el.innerHTML; });
+function setLang(l){ lang = l; document.documentElement.lang = l === 'zh' ? 'zh-Hant' : 'en';
+  document.querySelectorAll('.t').forEach(el => { el.innerHTML = l === 'zh' ? el.dataset.zh : el.dataset.en; });
+  document.getElementById('langBtn').textContent = l === 'zh' ? 'English' : '中文';
+  tex(); drawAll(); }
+document.getElementById('langBtn').onclick = () => setLang(lang === 'zh' ? 'en' : 'zh');
+document.getElementById('dlBtn').onclick = () => {
+  fetch(location.href).then(r => r.text()).catch(() => null).then(src => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([src || '<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'}));
+    a.download = 'q1_resonance_index.html'; a.click(); }); };
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function setup(cv){
+  if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.dataset.h;
+  cv.width = w*dpr; cv.height = h*dpr; cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  return {ctx, w, h}; }
+const $ = id => document.getElementById(id), val = id => +$(id).value;
+function link(r, n, cb){ const R = $(r), N = $(n);
+  R.oninput = () => { N.value = R.value; cb(); };
+  N.onchange = () => { const v = Math.min(+N.max, Math.max(+N.min, +N.value || 0)); N.value = v; R.value = v; cb(); }; }
+function setv(id, v){ $(id).value = v; $(id+'N').value = v; }
+const f = (v, d=3) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(d).replace('-', '−');
+
+/* complex helpers */
+const cdiv = (a, b) => { const d = b[0]*b[0]+b[1]*b[1]; return [(a[0]*b[0]+a[1]*b[1])/d, (a[1]*b[0]-a[0]*b[1])/d]; };
+const csqrt = z => { const r = Math.hypot(z[0], z[1]), re = Math.sqrt((r+z[0])/2), im = Math.sign(z[1]||1)*Math.sqrt(Math.max(0,(r-z[0])/2)); return [re, im]; };
+const resp = (w, g) => { const den = Math.hypot(1-w*w, g*w); return {A: 1/den, d: Math.atan2(g*w, 1-w*w)}; };  // ω0 = 1, per unit F0/m
+const nidx = (w, g, wp) => { const chi = cdiv([wp*wp, 0], [1-w*w, -g*w]); return csqrt([1+chi[0], chi[1]]); };
+
+function axes(c, ml, mt, iw, ih, x0, x1, y0, y1, xl, yl, nx=6, ny=4){
+  c.strokeStyle = css('--grid'); c.fillStyle = css('--muted'); c.font = '12px sans-serif'; c.lineWidth = 1;
+  for (let i = 0; i <= nx; i++){ const x = ml + i/nx*iw; c.beginPath(); c.moveTo(x, mt); c.lineTo(x, mt+ih); c.stroke(); c.fillText(+(x0+(x1-x0)*i/nx).toPrecision(3), x-8, mt+ih+14); }
+  for (let j = 0; j <= ny; j++){ const y = mt + ih - j/ny*ih; c.beginPath(); c.moveTo(ml, y); c.lineTo(ml+iw, y); c.stroke(); c.fillText(+(y0+(y1-y0)*j/ny).toPrecision(3), 2, y+4); }
+  c.fillText(xl, ml+iw-60, mt+ih+28); c.fillText(yl, ml+4, mt+12); }
+function curve(c, N, xf, yf, X, Y, col, w, dash=[]){ c.setLineDash(dash); c.strokeStyle = col; c.lineWidth = w; c.beginPath();
+  for (let i = 0; i <= N; i++){ const x = xf(i), y = yf(x); i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)); } c.stroke(); c.setLineDash([]); }
+
+function drawM1(){
+  const w = val('w'), g = val('g'), F = val('F'), Tw = val('Tw')*2*Math.PI, {A, d} = resp(w, g);
+  const Ap = F*A, wd = Math.sqrt(Math.max(1e-9, 1 - g*g/4));
+  /* x(0)=0, v(0)=0: transient = e^{-gt/2}(C1 cos wd t + C2 sin wd t) */
+  const C1 = -Ap*Math.cos(d), C2 = (-Ap*w*Math.sin(d) + g/2*C1)/wd;
+  const xp = t => Ap*Math.cos(w*t - d), xh = t => Math.exp(-g*t/2)*(C1*Math.cos(wd*t) + C2*Math.sin(wd*t));
+  { const {ctx:c, w:W, h:H} = setup($('cx')), ml = 44, mt = 10, iw = W-ml-12, ih = H-mt-40;
+    let M = 0; for (let i = 0; i <= 800; i++){ const t = i/800*Tw; M = Math.max(M, Math.abs(xp(t)+xh(t))); } M = Math.max(M, Ap, 0.1)*1.1;
+    axes(c, ml, mt, iw, ih, 0, Tw/(2*Math.PI), -M, M, 't · ω₀/2π', 'x');
+    const X = t => ml + t/Tw*iw, Y = v => mt + ih/2 - v/M*ih/2, tt = i => i/1200*Tw;
+    curve(c, 1200, tt, t => F*Math.cos(w*t)*M/(F*1.6), X, Y, css('--grid'), 1.5);
+    curve(c, 1200, tt, xh, X, Y, css('--c'), 1.3, [2,3]);
+    curve(c, 1200, tt, xp, X, Y, css('--b'), 1.5, [6,4]);
+    curve(c, 1200, tt, t => xp(t)+xh(t), X, Y, css('--a'), 2.2); }
+  { const {ctx:c, w:W, h:H} = setup($('cA')), ml = 44, mt = 10, iw = W-ml-40, ih = H-mt-40, Amax = Math.min(1/(g*Math.sqrt(1-g*g/4+1e-9)), 60)*1.1;
+    axes(c, ml, mt, iw, ih, 0, 3, 0, Amax, 'ω/ω₀', 'A · m/F₀');
+    const X = x => ml + x/3*iw, Y = v => mt + ih - v/Amax*ih, Yd = v => mt + ih - v/Math.PI*ih, xs = i => 0.005 + i/600*2.995;
+    curve(c, 600, xs, x => resp(x, g).A, X, Y, css('--a'), 2.4);
+    curve(c, 600, xs, x => resp(x, g).d, X, Yd, css('--d'), 2, [6,4]);
+    c.fillStyle = css('--d'); c.font = '12px sans-serif'; c.fillText('π', ml+iw+6, mt+8); c.fillText('π/2', ml+iw+4, mt+ih/2+4); c.fillText('δ', ml+iw+6, mt+ih/2-14);
+    c.fillStyle = css('--a'); c.beginPath(); c.arc(X(w), Y(A), 5, 0, 2*Math.PI); c.fill();
+    c.fillStyle = css('--d'); c.beginPath(); c.arc(X(w), Yd(d), 5, 0, 2*Math.PI); c.fill(); }
+  $('s1').innerHTML =
+    `<div class="stat">${T('穩態振幅','Steady amplitude')} A<br><b>${f(Ap)}</b></div>` +
+    `<div class="stat">${T('相位落後','Phase lag')} δ<br><b>${f(d*180/Math.PI,1)}°</b></div>` +
+    `<div class="stat">${T('品質因子','Quality factor')} Q = ω₀/γ<br><b>${f(1/g,1)}</b></div>` +
+    `<div class="stat">${T('暫態衰減時間','Transient decay time')} 2/γ<br><b>${f(2/g/(2*Math.PI),1)}</b> ${T('個週期','periods')}</div>` +
+    `<div class="stat">${T('特徵根','Characteristic roots')}<br>${K(String.raw`\lambda=${f(-g/2)}\pm${f(wd)}\,i`)}</div>`;
+}
+function drawM2(){
+  const w = val('w'), g = val('g'), wp = val('wp'), [n, k] = nidx(w, g, wp);
+  { const {ctx:c, w:W, h:H} = setup($('cn')), ml = 44, mt = 10, iw = W-ml-12, ih = H-mt-40;
+    let lo = 0, hi = 1.2; for (let i = 0; i <= 600; i++){ const x = 0.005 + i/600*2.995, z = nidx(x, g, wp); hi = Math.max(hi, z[0], z[1]); lo = Math.min(lo, z[0]); }
+    hi = Math.min(hi*1.08, 12);
+    axes(c, ml, mt, iw, ih, 0, 3, lo, hi, 'ω/ω₀', 'n, κ');
+    const X = x => ml + x/3*iw, Y = v => mt + ih - (v-lo)/(hi-lo)*ih;
+    c.fillStyle = css('--accent-bg');
+    let prev = nidx(0.005, g, wp)[0], start = null;
+    for (let i = 1; i <= 600; i++){ const x = 0.005 + i/600*2.995, z = nidx(x, g, wp)[0];
+      if (z < prev && start === null) start = x; if ((z >= prev || i === 600) && start !== null){ c.fillRect(X(start), mt, X(x)-X(start), ih); start = null; } prev = z; }
+    curve(c, 1, i => i ? 3 : 0, () => 1, X, Y, css('--muted'), 1, [3,3]);
+    const xs = i => 0.005 + i/600*2.995;
+    curve(c, 600, xs, x => nidx(x, g, wp)[0], X, Y, css('--a'), 2.4);
+    curve(c, 600, xs, x => nidx(x, g, wp)[1], X, Y, css('--d'), 2.2);
+    c.font = '12px sans-serif'; c.fillStyle = css('--a'); c.fillText('n', ml+iw-30, mt+16); c.fillStyle = css('--d'); c.fillText('κ', ml+iw-30, mt+32);
+    c.fillStyle = css('--ink'); c.beginPath(); c.arc(X(w), Y(n), 5, 0, 2*Math.PI); c.fill(); c.beginPath(); c.arc(X(w), Y(k), 5, 0, 2*Math.PI); c.fill(); }
+  { const {ctx:c, w:W, h:H} = setup($('cwv')), mid = W/2, y0 = H/2, amp = H*0.33, lam = W/6;
+    c.fillStyle = css('--accent-bg'); c.fillRect(mid, 0, W-mid, H);
+    c.strokeStyle = css('--muted'); c.beginPath(); c.moveTo(0, y0); c.lineTo(W, y0); c.moveTo(mid, 0); c.lineTo(mid, H); c.stroke();
+    c.fillStyle = css('--muted'); c.font = '13px sans-serif'; c.fillText(T('真空','vacuum'), 8, 18); c.fillText(T('介質','medium'), mid+8, 18);
+    c.strokeStyle = css('--b'); c.lineWidth = 2.4; c.beginPath();
+    for (let x = 0; x <= W; x++){ const ph = x <= mid ? 2*Math.PI*(x-mid)/lam : 2*Math.PI*n*(x-mid)/lam, A = x <= mid ? 1 : Math.exp(-2*Math.PI*k*(x-mid)/lam), y = y0 - amp*A*Math.cos(ph);
+      x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+    c.fillStyle = css('--ink'); c.fillText('λ', mid - lam/2 - 4, H-10); c.fillText('λ/n = ' + (n > 0.01 ? f(1/n,2) + 'λ' : '∞'), mid+8, H-10); }
+  const vph = n > 0.01 ? 1/n : Infinity;
+  $('s2').innerHTML =
+    `<div class="stat">${T('折射率','Refractive index')} n<br><b>${f(n)}</b></div>` +
+    `<div class="stat">${T('消光係數','Extinction')} κ<br><b>${f(k)}</b></div>` +
+    `<div class="stat">${T('相速度','Phase velocity')} v/c = 1/n<br><b>${isFinite(vph) ? f(vph) : '∞'}</b></div>` +
+    `<div class="stat">${T('光強衰減長度','Intensity decay length')} c/(2κω)<br><b>${k > 1e-4 ? f(1/(4*Math.PI*k),2) + ' λ' : '∞'}</b></div>`;
+}
+function drawAll(){ drawM1(); drawM2(); }
+for (const id of ['w','g','F','Tw','wp']) link(id, id+'N', drawAll);
+document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { setv('w', b.dataset.w); drawAll(); });
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+tex(); drawAll();
+window.addEventListener('load', () => { tex(); drawAll(); });
+</script>
+</body>
+</html>

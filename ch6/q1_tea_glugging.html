@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>紅茶罐（二）：蓋子關著，為什麼忽大忽小？</title>
+<title>紅茶罐：蓋子關著，為什麼忽大忽小？</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
@@ -44,14 +44,14 @@ table.m th,table.m td{border:1px solid var(--line);padding:6px 8px;text-align:ce
 <body>
 <div class="wrap">
 <header>
-  <div><div class="tag t" data-en="Applied Math AI Homework | Quiz 6 range Arfken Ch7.1–7.3 | Q2">應用數學 AI 作業｜小考六範圍 Arfken Ch7.1–7.3｜Q2</div>
-  <h1 class="t" data-en="Tea dispenser (II): lid closed, why does the flow surge and slacken?">紅茶罐（二）：蓋子關著，為什麼忽大忽小？</h1></div>
+  <div><div class="tag t" data-en="Applied Math AI Homework | Quiz 5 range Arfken Ch6 | Q1">應用數學 AI 作業｜小考五範圍 Arfken Ch6｜Q1</div>
+  <h1 class="t" data-en="Tea dispenser: lid closed, why does the flow surge and slacken?">紅茶罐：蓋子關著，為什麼忽大忽小？</h1></div>
   <div class="btns"><button id="langBtn">English</button><button id="dlBtn" class="t" data-en="Download HTML">下載 HTML</button></div>
 </header>
 
 <section class="card">
   <h2 class="t" data-en="Problem">題目</h2>
-  <p class="t" data-en="Same dispenser as Q1, but now the lid is <b>closed</b>. When the tap is opened, tea flows out, the trapped air above expands and its pressure drops; the flow then surges and slackens. Model the air as a spring and the tea in the spout as a mass, derive the second-order ODE for the flow rate \(Q(t)\), and use its characteristic roots to explain when the flow oscillates and why a small vent hole makes it steady.">跟 Q1 同一個紅茶罐，但蓋子<b>關著</b>。打開龍頭後茶流出，上方封住的空氣膨脹、氣壓下降，接著出茶的速度就忽大忽小。把空氣看成彈簧、龍頭裡的茶看成質量，推導流量 \(Q(t)\) 的二階 ODE，並用特徵根說明什麼時候會振盪，以及為什麼開一個小通氣孔就會變平穩。</p>
+  <p class="t" data-en="A large tea dispenser with its lid <b>closed</b>. When the tap is opened, tea flows out, the trapped air above expands and its pressure drops; the flow then surges and slackens. Model the air as a spring and the tea in the spout as a mass, linearize the equations into \(\dot{\mathbf x}=J\mathbf x\), and use the eigenvalues of \(J\) to explain when the flow oscillates and why a small vent hole makes it steady.">一個大紅茶罐，蓋子<b>關著</b>。打開龍頭後茶流出，上方封住的空氣膨脹、氣壓下降，接著出茶的速度就忽大忽小。把空氣看成彈簧、龍頭裡的茶看成質量，把方程式線性化成 \(\dot{\mathbf x}=J\mathbf x\)，並用 \(J\) 的本徵值說明什麼時候會振盪，以及為什麼開一個小通氣孔就會變平穩。</p>
 </section>
 
 <section class="card">
@@ -59,19 +59,20 @@ table.m th,table.m td{border:1px solid var(--line);padding:6px 8px;text-align:ce
   <h3 class="t" data-en="① Two first-order equations">① 兩條一階方程式</h3>
   <p class="t" data-en="Let \(p\) be how far the air pressure has dropped below atmospheric, and \(Q\) the outflow. <b>Air as a spring</b>: isothermal \(p_{\rm air}V=\)const, so when \(Q\,dt\) of tea leaves, \(dp=(p_0/V)Q\,dt\); a vent of conductance \(G\) lets air leak back in. <b>Tea in the spout as a mass</b>: a spout of length \(\ell\) and area \(a\) has inertance \(L=\rho\ell/a\); it is pushed by the head \(\rho gh\), held back by \(p\), and loses \(\tfrac12\rho v^2\) at the exit.">令 \(p\) 為罐內氣壓比大氣壓低了多少，\(Q\) 為流量。<b>空氣 = 彈簧</b>：等溫 \(p_{\rm air}V=\)常數，流出 \(Q\,dt\) 的茶，\(dp=(p_0/V)Q\,dt\)；通氣孔（導率 \(G\)）讓空氣漏回來。<b>龍頭裡的茶 = 質量</b>：長 \(\ell\)、截面 \(a\) 的出口，慣性 \(L=\rho\ell/a\)；水位 \(\rho gh\) 推它，\(p\) 拉住它，出口還損失 \(\tfrac12\rho v^2\)。</p>
   <div class="eq">\[L\dot Q=\rho gh-p-\beta Q|Q|,\qquad \dot p=\frac{p_0}{V}Q-Gp,\qquad \beta=\frac{\rho}{2C_d^2a^2}\]</div>
-  <h3 class="t" data-en="② Linearize at the equilibrium → second-order ODE (§7.3)">② 在平衡點線性化 → 二階常係數 ODE（§7.3）</h3>
-  <p class="t" data-en="At equilibrium \(\dot Q=\dot p=0\). Write \(Q=Q^*+q\); the exit loss linearizes to an effective resistance \(R=2\beta Q^*\). Eliminating \(p\):">平衡時 \(\dot Q=\dot p=0\)。令 \(Q=Q^*+q\)，出口損失線性化成等效阻力 \(R=2\beta Q^*\)。消去 \(p\) 得到：</p>
-  <div class="eq">\[L\ddot q+(R+GL)\,\dot q+\Big(\frac{p_0}{V}+GR\Big)q=0\;\Rightarrow\;L\lambda^2+(R+GL)\lambda+\Big(\frac{p_0}{V}+GR\Big)=0\]</div>
-  <p class="t" data-en="This is a damped oscillator with constant coefficients. Try \(q=e^{\lambda t}\): the characteristic roots decide everything. It is the same as \(\det(J-\lambda I)=0\) for the first-order system \(\dot{\mathbf x}=J\mathbf x\) of Ch6.">這就是常係數阻尼振子。代 \(q=e^{\lambda t}\)，特徵根決定一切。它跟第六章一階系統 \(\dot{\mathbf x}=J\mathbf x\) 的 \(\det(J-\lambda I)=0\) 是同一條方程式。</p>
+  <h3 class="t" data-en="② Linearize: a 2×2 eigenvalue problem">② 線性化：一個 2×2 本徵值問題</h3>
+  <p class="t" data-en="At equilibrium \(\dot Q=\dot p=0\). Write \(\mathbf x=(Q-Q^*,\;p-p^*)^{T}\); the exit loss linearizes to an effective resistance \(R=2\beta Q^*\), and the system becomes \(\dot{\mathbf x}=J\mathbf x\) with the Jacobian">平衡時 \(\dot Q=\dot p=0\)。令 \(\mathbf x=(Q-Q^*,\;p-p^*)^{T}\)，出口損失線性化成等效阻力 \(R=2\beta Q^*\)，系統變成 \(\dot{\mathbf x}=J\mathbf x\)，其中 Jacobian 為</p>
+  <div class="eq">\[J=\begin{pmatrix}-R/L&amp;-1/L\\ p_0/V&amp;-G\end{pmatrix},\qquad \det(J-\lambda I)=\lambda^2-(\operatorname{tr}J)\,\lambda+\det J=0\]</div>
+  <p class="t" data-en="If \(J\mathbf u_k=\lambda_k\mathbf u_k\), the solution is \(\mathbf x(t)=c_1\mathbf u_1e^{\lambda_1t}+c_2\mathbf u_2e^{\lambda_2t}\): the eigenvectors are the directions the state relaxes along, and the eigenvalues are the rates. \(J\) is <b>not symmetric</b>, so unlike CO₂ (Q2) the eigenvalues can be complex, and then they come as a conjugate pair \(-\gamma\pm i\omega_d\) giving \(e^{-\gamma t}\cos\omega_d t\): the flow surges and slackens. Everything is decided by \(\operatorname{tr}J\) and \(\det J\):">若 \(J\mathbf u_k=\lambda_k\mathbf u_k\)，解就是 \(\mathbf x(t)=c_1\mathbf u_1e^{\lambda_1t}+c_2\mathbf u_2e^{\lambda_2t}\)：本徵向量是狀態鬆弛的方向，本徵值是速率。\(J\) <b>不是對稱矩陣</b>，所以跟 CO₂（Q2）不同，本徵值可以是複數，而且成共軛對 \(-\gamma\pm i\omega_d\)，給出 \(e^{-\gamma t}\cos\omega_d t\)：流量忽大忽小。一切由 \(\operatorname{tr}J\) 和 \(\det J\) 決定：</p>
   <div class="scroll"><table class="m">
-    <tr><th class="t" data-en="Discriminant">判別式</th><th class="t" data-en="Roots">特徵根</th><th class="t" data-en="Flow">流量</th></tr>
-    <tr><td>\((R+GL)^2\gt 4L(p_0/V+GR)\)</td><td class="t" data-en="two negative reals">兩個負實根</td><td class="t" data-en="overdamped: smooth">過阻尼：平穩</td></tr>
-    <tr><td>\(=\)</td><td class="t" data-en="double root">重根</td><td class="t" data-en="critically damped">臨界阻尼</td></tr>
-    <tr><td>\(\lt\)</td><td>\(-\gamma\pm i\omega_d\)</td><td class="t" data-en="underdamped: surges and slackens">欠阻尼：<b>忽大忽小</b></td></tr>
+    <tr><th class="t" data-en="Condition">條件</th><th class="t" data-en="Eigenvalues">本徵值</th><th class="t" data-en="Flow">流量</th></tr>
+    <tr><td>\((\operatorname{tr}J)^2\gt 4\det J\)</td><td class="t" data-en="two negative reals">兩個負實數</td><td class="t" data-en="smooth (stable node)">平穩（穩定節點）</td></tr>
+    <tr><td>\((\operatorname{tr}J)^2=4\det J\)</td><td class="t" data-en="degenerate">簡併</td><td class="t" data-en="borderline">臨界</td></tr>
+    <tr><td>\((\operatorname{tr}J)^2\lt 4\det J\)</td><td>\(-\gamma\pm i\omega_d\)</td><td class="t" data-en="surges and slackens (stable spiral)"><b>忽大忽小</b>（穩定螺旋）</td></tr>
   </table></div>
+  <p class="t" data-en="Check: \(\operatorname{tr}J=\lambda_1+\lambda_2\), \(\det J=\lambda_1\lambda_2\). Eliminating \(p\) gives the equivalent second-order ODE \(L\ddot q+(R+GL)\dot q+(p_0/V+GR)q=0\), a damped oscillator (Ch7).">驗算：\(\operatorname{tr}J=\lambda_1+\lambda_2\)、\(\det J=\lambda_1\lambda_2\)。消去 \(p\) 會得到等價的二階 ODE \(L\ddot q+(R+GL)\dot q+(p_0/V+GR)q=0\)，就是阻尼振子（第七章）。</p>
   <h3 class="t" data-en="③ Why closed oscillates and vented does not">③ 為什麼密封會振盪、開孔就不會</h3>
-  <p class="t" data-en="<b>Sealed (\(G=0\))</b>: the only equilibrium is \(Q^*=0\), \(p^*=\rho gh\): the trapped air holds the tea up and the flow stops. Then \(R=2\beta Q^*=0\): the linear damping vanishes, the roots are \(\pm i\omega_0\) with \(\omega_0=\sqrt{p_0/(VL)}\), the same as a Helmholtz resonator. As the flow dies out, the pressure left at the outlet, \(\rho gh-p\), falls below the surface-tension barrier \(4\sigma/d\) that keeps the spout full; air then breaks in as a bubble, \(p\) jumps down by \(p_0V_b/V\), and the tea is pushed out again. Each bubble kicks an almost undamped oscillator, so the flow rings at \(\omega_0\) and then the next bubble comes: this is the glug, and why the flow surges and slackens. <b>Vented (\(G\gt0\))</b>: air leaks in, so \(Q^*\gt0\) and \(R=2\beta Q^*\) is large, usually large enough to make the system overdamped: the flow is steady.">
-  <b>密封（\(G=0\)）</b>：唯一的平衡是 \(Q^*=0\)、\(p^*=\rho gh\)，封住的空氣把茶撐住，流量停止。這時 \(R=2\beta Q^*=0\)，線性阻尼消失，特徵根是 \(\pm i\omega_0\)，\(\omega_0=\sqrt{p_0/(VL)}\)，和 Helmholtz 共鳴器同一個公式。流量快停時，出口剩下的壓力 \(\rho gh-p\) 撐不過讓龍頭保持充滿的表面張力門檻 \(4\sigma/d\)，空氣就鑽進來變成氣泡，\(p\) 突然下降 \(p_0V_b/V\)，茶又被推出去。每顆氣泡都踢一下這個幾乎沒有阻尼的振子，流量以 \(\omega_0\) 來回擺盪，接著下一顆氣泡又來：這就是「咕嚕」，也就是忽大忽小的原因。<b>開孔（\(G\gt0\)）</b>：空氣漏進來，\(Q^*\gt0\)，\(R=2\beta Q^*\) 很大，通常大到過阻尼，流量就平穩了。</p>
+  <p class="t" data-en="<b>Sealed (\(G=0\))</b>: the only equilibrium is \(Q^*=0\), \(p^*=\rho gh\): the trapped air holds the tea up and the flow stops. Then \(R=2\beta Q^*=0\): the linear damping vanishes, the eigenvalues are \(\pm i\omega_0\) with \(\omega_0=\sqrt{p_0/(VL)}\), the same as a Helmholtz resonator. As the flow dies out, the pressure left at the outlet, \(\rho gh-p\), falls below the surface-tension barrier \(4\sigma/d\) that keeps the spout full; air then breaks in as a bubble, \(p\) jumps down by \(p_0V_b/V\), and the tea is pushed out again. Each bubble kicks an almost undamped oscillator, so the flow rings at \(\omega_0\) and then the next bubble comes: this is the glug, and why the flow surges and slackens. <b>Vented (\(G\gt0\))</b>: air leaks in, so \(Q^*\gt0\) and \(R=2\beta Q^*\) is large, usually large enough to make the system overdamped: the flow is steady.">
+  <b>密封（\(G=0\)）</b>：唯一的平衡是 \(Q^*=0\)、\(p^*=\rho gh\)，封住的空氣把茶撐住，流量停止。這時 \(R=2\beta Q^*=0\)，線性阻尼消失，本徵值是 \(\pm i\omega_0\)，\(\omega_0=\sqrt{p_0/(VL)}\)，和 Helmholtz 共鳴器同一個公式。流量快停時，出口剩下的壓力 \(\rho gh-p\) 撐不過讓龍頭保持充滿的表面張力門檻 \(4\sigma/d\)，空氣就鑽進來變成氣泡，\(p\) 突然下降 \(p_0V_b/V\)，茶又被推出去。每顆氣泡都踢一下這個幾乎沒有阻尼的振子，流量以 \(\omega_0\) 來回擺盪，接著下一顆氣泡又來：這就是「咕嚕」，也就是忽大忽小的原因。<b>開孔（\(G\gt0\)）</b>：空氣漏進來，\(Q^*\gt0\)，\(R=2\beta Q^*\) 很大，通常大到過阻尼，流量就平穩了。</p>
   <p class="t" data-en="As the dispenser empties, \(V\) grows and \(\omega_0\propto1/\sqrt V\) drops: the glugging gets slower near the end. You can check this on your own dispenser.">茶越少，\(V\) 越大，\(\omega_0\propto1/\sqrt V\) 越小，所以快倒完時忽大忽小會變慢。這可以拿你家的紅茶罐驗證。</p>
 </section>
 
@@ -99,8 +100,8 @@ table.m th,table.m td{border:1px solid var(--line);padding:6px 8px;text-align:ce
   <div class="plots">
     <div class="plot"><canvas id="cQ" height="300"></canvas><p class="cap t" data-en="Flow Q(t) from the full nonlinear ODE (RK4). Ticks on top mark gulped bubbles. Dashed: open-lid Torricelli flow for comparison.">完整非線性 ODE（RK4）的流量 Q(t)。上緣刻度是吞進氣泡的時刻。虛線：蓋子打開時的 Torricelli 流量，作對照。</p></div>
     <div class="plot"><canvas id="cP" height="300"></canvas><p class="cap t" data-en="Pressure drop p(t). Dashed line: ρgh, the value that would hold the tea up; dotted line: ρgh − 4σ/d, the bubble threshold.">氣壓降 p(t)。虛線：ρgh，剛好撐住茶的壓力；點線：ρgh − 4σ/d，氣泡門檻。</p></div>
-    <div class="plot"><canvas id="cPh" height="320"></canvas><p class="cap t" data-en="Phase plane (Q, p). Spiral = complex roots (oscillation); straight approach = real roots. The dot is the equilibrium.">相平面 (Q, p)。螺旋 = 複數根（振盪）；直直收斂 = 實數根。圓點是平衡點。</p></div>
-    <div class="plot"><canvas id="cL" height="320"></canvas><p class="cap t" data-en="Characteristic roots λ in the complex plane. The curve traces the roots as the vent G goes from 0 to 5 s⁻¹; the filled dots are the current setting.">特徵根 λ 在複數平面上的位置。曲線是通氣孔 G 從 0 掃到 5 s⁻¹ 時根的軌跡；實心點是目前設定。</p></div>
+    <div class="plot"><canvas id="cPh" height="320"></canvas><p class="cap t" data-en="Phase plane (Q, p). Spiral = complex eigenvalues (oscillation); straight approach = real eigenvalues. The dot is the equilibrium.">相平面 (Q, p)。螺旋 = 複數本徵值（振盪）；直直收斂 = 實數本徵值。圓點是平衡點。</p></div>
+    <div class="plot"><canvas id="cL" height="320"></canvas><p class="cap t" data-en="Eigenvalues λ of J in the complex plane. The curve traces them as the vent G goes from 0 to 5 s⁻¹; the filled dots are the current setting.">J 的本徵值 λ 在複數平面上的位置。曲線是通氣孔 G 從 0 掃到 5 s⁻¹ 時本徵值的軌跡；實心點是目前設定。</p></div>
   </div>
 </section>
 </div>
@@ -121,7 +122,7 @@ document.getElementById('dlBtn').onclick = () => {
   fetch(location.href).then(r => r.text()).catch(() => null).then(src => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([src || '<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'}));
-    a.download = 'q2_tea_glugging.html'; a.click(); }); };
+    a.download = 'q1_tea_glugging.html'; a.click(); }); };
 
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function setup(cv){
@@ -209,8 +210,11 @@ function drawAll(){
   const w0 = Math.sqrt(p0/(P.V*P.L)), osc = r.disc < 0;
   const regime = r.disc < 0 ? T('欠阻尼：忽大忽小','underdamped: surges') : Math.abs(r.disc) < 1e-9*Math.abs(r.disc+1) ? T('臨界阻尼','critical') : T('過阻尼：平穩','overdamped: steady');
   const tail = S.out.slice(Math.floor(S.out.length*0.5)), avgQ = tail.reduce((s,o) => s+o[1], 0)/tail.length*1e6;
-  $('stats').innerHTML =
-    `<div class="stat">${T('特徵根','Roots')} λ<br><b>${f(r.re[0])} ${r.im[0] ? '± ' + f(r.im[0]) + 'i' : ', ' + f(r.re[1])}</b> s⁻¹</div>` +
+  const Jm = [[-r.R/P.L, -1/P.L],[p0/P.V, -P.G]], trJ = Jm[0][0]+Jm[1][1], dJ = Jm[0][0]*Jm[1][1]-Jm[0][1]*Jm[1][0];
+  const Kx = s => window.katex ? katex.renderToString(s, {throwOnError:false}) : s;
+  $('stats').innerHTML = `<div class="stat">${Kx(String.raw`J=\begin{pmatrix}${f(Jm[0][0])}&${Jm[0][1].toExponential(2)}\\${Jm[1][0].toExponential(2)}&${f(Jm[1][1])}\end{pmatrix}`)}</div>` +
+    `<div class="stat">${Kx(String.raw`\operatorname{tr}J=${f(trJ)},\ \det J=${dJ.toFixed(1)}`)}<br>${Kx(String.raw`(\operatorname{tr}J)^2-4\det J=${(trJ*trJ-4*dJ).toFixed(1)}`)}</div>` +
+    `<div class="stat">${T('J 的本徵值','Eigenvalues of J')} λ<br><b>${f(r.re[0])} ${r.im[0] ? '± ' + f(r.im[0]) + 'i' : ', ' + f(r.re[1])}</b> s⁻¹</div>` +
     `<div class="stat">${T('判斷','Regime')}<br><b>${regime}</b></div>` +
     `<div class="stat">${T('Helmholtz 頻率','Helmholtz frequency')} ω₀ = √(p₀/VL)<br><b>${f(w0)} rad/s ≈ ${f(w0/2/Math.PI)} Hz</b></div>` +
     `<div class="stat">${T('平衡流量','Equilibrium flow')} Q*<br><b>${f(r.e.Q*1e6,1)} mL/s</b>（${T('開蓋','open lid')} ${f(Qopen,1)}）</div>` +
