@@ -78,6 +78,49 @@ table.m th,table.m td{border:1px solid var(--line);padding:6px 8px;text-align:ce
 </section>
 
 <section class="card">
+  <h2 class="t" data-en="Derivation, step by step">方程推導（一步一步）</h2>
+  <p class="t" data-en="Two unknowns: the outflow \(Q\) (m³/s) and \(p\), how far the air pressure inside has dropped below the outside air \(p_0\). The air inside is at \(p_0-p\); \(p=0\) means no suction, a larger \(p\) means the air pulls the tea back harder.">只有兩個未知數：流量 \(Q\)（m³/s），以及 \(p\)＝罐內氣壓比外面大氣 \(p_0\) 低了多少。罐內氣壓是 \(p_0-p\)；\(p=0\) 代表沒有吸力，\(p\) 越大，空氣把茶往回吸得越用力。</p>
+
+  <h3 class="t" data-en="Step 1. Newton's law for the tea in the spout">步驟 1　龍頭裡那段茶的 F = ma</h3>
+  <p class="t" data-en="Look only at the slug of tea inside the spout: length \(\ell\), cross-section \(a\), mass \(\rho a\ell\), speed \(v=Q/a\). Three forces act on it: the tea behind pushes it out with \(\rho gh\cdot a\); the low-pressure air inside pulls it back with \(p\cdot a\); and the exit loss (below) takes \(\Delta p_{\rm loss}\cdot a\).">只看龍頭裡那一小段茶：長 \(\ell\)、截面積 \(a\)、質量 \(\rho a\ell\)、速度 \(v=Q/a\)。它受三個力：後面整罐茶往外推 \(\rho gh\cdot a\)；罐內低壓的空氣往回吸 \(p\cdot a\)；出口損失（下面說明）\(\Delta p_{\rm loss}\cdot a\)。</p>
+  <div class="eq">\[(\rho a\ell)\,\frac{dv}{dt}=(\rho gh-p-\Delta p_{\rm loss})\,a\]</div>
+  <p class="t" data-en="Cancel \(a\) and write \(v=Q/a\):">兩邊消掉 \(a\)，再把 \(v=Q/a\) 代入：</p>
+  <div class="eq">\[\underbrace{\frac{\rho\ell}{a}}_{L}\,\frac{dQ}{dt}=\rho gh-p-\Delta p_{\rm loss}\]</div>
+  <p class="t" data-en="\(L=\rho\ell/a\) is the inertance: how hard the tea in the spout is to speed up. It plays the role of a mass.">\(L=\rho\ell/a\) 叫慣性（inertance）：這段茶有多難被推動，扮演「質量」的角色。</p>
+
+  <h3 class="t" data-en="Step 2. Why the exit-loss term is needed">步驟 2　為什麼需要出口損失</h3>
+  <p class="t" data-en="Without it, an open dispenser (\(p=0\)) would give \(L\dot Q=\rho gh\gt0\): the flow would accelerate forever. In reality the jet leaving the spout carries kinetic energy \(\tfrac12\rho v_j^2\) per unit volume, and that pressure is used up. With the jet speed \(v_j=Q/(C_da)\) (the jet contracts, \(C_d\approx0.62\)):">如果沒有它，打開蓋子（\(p=0\)）時 \(L\dot Q=\rho gh\gt0\)，流量會無限加速，不可能。實際上噴出去的茶每單位體積帶走動能 \(\tfrac12\rho v_j^2\)，這部分壓力被用掉了。噴流速度 \(v_j=Q/(C_da)\)（水柱會收縮，\(C_d\approx0.62\)）：</p>
+  <div class="eq">\[\Delta p_{\rm loss}=\tfrac12\rho v_j^2=\underbrace{\frac{\rho}{2C_d^2a^2}}_{\beta}\,Q|Q|\]</div>
+  <p class="t" data-en="(\(Q|Q|\) instead of \(Q^2\) keeps the sign right if the flow reverses.) Check: in steady state with the lid open, \(\beta Q^2=\rho gh\Rightarrow Q=C_da\sqrt{2gh}\), which is Torricelli's law.">（寫 \(Q|Q|\) 而不寫 \(Q^2\)，是為了流量反向時正負號仍正確。）驗算：開蓋、穩定時 \(\beta Q^2=\rho gh\Rightarrow Q=C_da\sqrt{2gh}\)，正是 Torricelli 定律。</p>
+  <div class="eq">\[\boxed{\,L\dot Q=\rho gh-p-\beta Q|Q|\,}\]</div>
+
+  <h3 class="t" data-en="Step 3. The air above the tea is a spring">步驟 3　上方的空氣是一條彈簧</h3>
+  <p class="t" data-en="Isothermal ideal gas: \(P_{\rm air}V=\) const, so \(dP_{\rm air}=-(P_{\rm air}/V)\,dV\). When \(Q\,dt\) of tea leaves, the air gets exactly that much more room, \(dV=Q\,dt\). Since \(P_{\rm air}=p_0-p\approx p_0\) and \(dp=-dP_{\rm air}\):">等溫理想氣體：\(P_{\rm air}V=\)常數，所以 \(dP_{\rm air}=-(P_{\rm air}/V)\,dV\)。流出 \(Q\,dt\) 的茶，空氣就剛好多了這麼多空間，\(dV=Q\,dt\)。又 \(P_{\rm air}=p_0-p\approx p_0\)，且 \(dp=-dP_{\rm air}\)：</p>
+  <div class="eq">\[dp=\frac{p_0}{V}\,Q\,dt\]</div>
+  <p class="t" data-en="With a vent, air is pushed in faster the bigger the pressure difference, so the suction leaks away at a rate \(\propto p\). Call the constant \(G\) (\(G=0\): fully sealed):">如果有通氣孔，內外壓差越大，空氣被推進來越快，所以吸力以 \(\propto p\) 的速率漏掉，比例常數叫 \(G\)（\(G=0\) 就是完全密封）：</p>
+  <div class="eq">\[\boxed{\,\dot p=\frac{p_0}{V}\,Q-G\,p\,}\]</div>
+  <p class="t" data-en="\(p_0/V\) is the spring constant: a small air volume is a stiff spring.">\(p_0/V\) 是彈簧常數：空氣越少，彈簧越硬。</p>
+
+  <h3 class="t" data-en="Step 4. Linearize around equilibrium">步驟 4　在平衡點附近線性化</h3>
+  <p class="t" data-en="At equilibrium \(\dot Q=\dot p=0\): from the second equation \(p^*=(p_0/VG)\,Q^*\), and from the first \(\rho gh=p^*+\beta Q^{*2}\). Now set \(Q=Q^*+\delta Q\), \(p=p^*+\delta p\) and keep only first-order terms. The only nonlinear term is \(\beta Q|Q|\); its Taylor expansion is">平衡時 \(\dot Q=\dot p=0\)：由第二條 \(p^*=(p_0/VG)\,Q^*\)，由第一條 \(\rho gh=p^*+\beta Q^{*2}\)。接著令 \(Q=Q^*+\delta Q\)、\(p=p^*+\delta p\)，只保留一次項。唯一非線性的是 \(\beta Q|Q|\)，泰勒展開：</p>
+  <div class="eq">\[\beta Q|Q|\approx\beta Q^{*2}+\underbrace{2\beta Q^*}_{R}\,\delta Q\]</div>
+  <p class="t" data-en="The equilibrium parts cancel (that is what equilibrium means), and what is left is">平衡的部分互相抵消（這就是平衡的意思），剩下：</p>
+  <div class="eq">\[\delta\dot Q=-\frac{R}{L}\,\delta Q-\frac1L\,\delta p,\qquad \delta\dot p=\frac{p_0}{V}\,\delta Q-G\,\delta p\]</div>
+  <p class="t" data-en="Read each term: a faster flow loses more at the exit (\(-R\,\delta Q/L\)); more suction holds the tea back (\(-\delta p/L\)); more outflow stretches the air (\(+p_0\,\delta Q/V\)); more suction leaks out of the vent (\(-G\,\delta p\)).">每一項的意思：流得快，出口損失多（\(-R\,\delta Q/L\)）；吸力大，把茶拉住（\(-\delta p/L\)）；流出多，空氣被撐開（\(+p_0\,\delta Q/V\)）；吸力大，從通氣孔漏得多（\(-G\,\delta p\)）。</p>
+
+  <h3 class="t" data-en="Step 5. Write it as a matrix and find the eigenvalues">步驟 5　寫成矩陣、求本徵值</h3>
+  <p class="t" data-en="The two equations are coupled (\(\delta p\) appears in the first, \(\delta Q\) in the second), so solve them together:">兩條互相咬住（第一條有 \(\delta p\)，第二條有 \(\delta Q\)），要一起解：</p>
+  <div class="eq">\[\frac{d}{dt}\begin{pmatrix}\delta Q\\ \delta p\end{pmatrix}=\underbrace{\begin{pmatrix}-R/L&amp;-1/L\\ p_0/V&amp;-G\end{pmatrix}}_{J}\begin{pmatrix}\delta Q\\ \delta p\end{pmatrix}\]</div>
+  <p class="t" data-en="Try \(\mathbf x=\mathbf u\,e^{\lambda t}\): it gives \(J\mathbf u=\lambda\mathbf u\), the eigenvalue problem of Ch6. Nonzero \(\mathbf u\) requires">猜 \(\mathbf x=\mathbf u\,e^{\lambda t}\)，代入得到 \(J\mathbf u=\lambda\mathbf u\)，就是第六章的本徵值問題。要有非零的 \(\mathbf u\)，必須</p>
+  <div class="eq">\[\det(J-\lambda I)=\lambda^2+\Big(\frac RL+G\Big)\lambda+\Big(\frac{p_0}{VL}+\frac{GR}{L}\Big)=0\]</div>
+
+  <h3 class="t" data-en="Step 6. The sealed dispenser">步驟 6　密封的情況</h3>
+  <p class="t" data-en="\(G=0\): the second equation at equilibrium forces \(Q^*=0\), so \(R=2\beta Q^*=0\) as well. Then">\(G=0\)：第二條在平衡時逼得 \(Q^*=0\)，所以 \(R=2\beta Q^*=0\)。於是</p>
+  <div class="eq">\[\lambda^2+\frac{p_0}{VL}=0\;\Rightarrow\;\lambda=\pm i\omega_0,\qquad \omega_0=\sqrt{\frac{p_0}{VL}}\]</div>
+  <p class="t" data-en="Purely imaginary eigenvalues: an undamped oscillation, spring \(p_0/V\) on mass \(L\), the same formula as a Helmholtz resonator. The bubbles (see ③ above) keep kicking it, so the flow surges and slackens. With a vent, \(G\gt0\) and \(R\gt0\) make the real part negative; when they are large enough the discriminant turns positive and both eigenvalues are negative reals: smooth flow.">純虛數本徵值：沒有阻尼的振盪，彈簧 \(p_0/V\) 接在質量 \(L\) 上，和 Helmholtz 共鳴器同一個公式。氣泡（見上面 ③）一直踢它，所以流量忽大忽小。有通氣孔時，\(G\gt0\)、\(R\gt0\) 讓實部變負；夠大時判別式變正，兩個本徵值都是負實數：流量平穩。</p>
+</section>
+
+<section class="card">
   <h2 class="t" data-en="Interactive: parameters">互動：參數</h2>
   <div class="ctrl">
     <label><span class="t" data-en="Air volume above tea \(V\) (L)">茶面上方空氣體積 \(V\)（L）</span><div class="row"><input type="range" id="V" min="0.3" max="10" step="0.1" value="3"><input type="number" id="VN" min="0.3" max="10" step="0.1" value="3"></div></label>
